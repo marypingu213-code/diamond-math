@@ -122,6 +122,7 @@ main>section,body>section{min-height:60vh}
 .box.on{border-color:var(--ok);color:var(--ok)}
 .flyn{position:fixed;z-index:9;font:800 34px Nunito,sans-serif;color:var(--ok);pointer-events:none}
 .mtip{margin:12px 0 0;font-weight:700}
+.mtip.bad{color:var(--bad)}.mtip.ok{color:var(--ok)}
 .mtip small{display:block;font-weight:400;color:var(--mute);font-size:15px}
 @media (prefers-reduced-motion:reduce){.blink,.ex .np{animation:none}}
 .mbot{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:16px}
@@ -130,6 +131,12 @@ main>section,body>section{min-height:60vh}
 .cdisp{background:light-dark(#e7f3ea,#16231b);border-radius:10px;padding:8px 12px;text-align:right;margin-bottom:12px;min-height:84px}
 .cexp{font:700 18px Nunito,sans-serif;color:var(--mute);min-height:1.4em;overflow-wrap:anywhere}
 .cres{font:800 34px/1.1 Nunito,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.calc.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.calc.warn{box-shadow:0 0 0 5px var(--bad),0 6px 18px rgba(0,0,0,.18)}
+.calc.warn .cdisp{background:light-dark(#ffd9d7,#4a1f1f)}
+.calc.warn .cres{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.calc.shake{animation:none}}
 .ckeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ckeys button{font:800 22px Nunito,sans-serif;min-height:52px;padding:0;border:0;border-radius:12px;background:light-dark(#f4f6f7,#26323a);color:var(--ink)}
 .ckeys button.op{background:light-dark(#d9efe1,#1f3a2a);color:var(--g)}
@@ -382,13 +389,14 @@ function step2(){const m=M;m.stage='c1';
 function fly(to,val,done){const from=$('#cres').getBoundingClientRect(),T=to.getBoundingClientRect(),n=document.createElement('span');n.className='flyn';n.textContent=val;
  n.style.left=(from.right-60)+'px';n.style.top=from.top+'px';document.body.append(n);
  n.animate([{transform:'translate(0,0)'},{transform:`translate(${T.left+T.width/2-(from.right-40)}px,${T.top-from.top-4}px)`}],{duration:RM()?1:900,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>{n.remove();to.textContent=val;to.classList.add('on');done()})}
+const typed=()=>cx.replace(/([+−×÷])/g,' $1 ');
 function onCalc(v){const m=M;if(!m)return;
  if(m.stage==='c1'){if(v===m.v){m.stage='fly';fly($('#b1'),m.v,()=>{if(M!==m)return;m.stage='c2';
     $('#chain').insertAdjacentHTML('beforeend',`<div><span class="eqs">=</span> <span class="box" id="b2"></span></div>`);
     tip('接著用計算機算：'+afterTxt(m,m.v),'按 C 清除，再輸入新的算式。','ok');trail()})}
-  else tip('再試一次：先算畫線的部分 '+partTxt(m)+'。','','bad')}
+  else{calcWarn();tip('答案不對，數字沒有放進框框。','你按的是 '+typed()+'，畫線的部分是 '+partTxt(m)+'。按 C 清除，看清楚數字和符號再按一次。','bad')}}
  else if(m.stage==='c2'){if(v===m.r){m.stage='fly';fly($('#b2'),m.r,()=>{if(M!==m)return;m.stage='done';tip('完成！全部算對了，答案是 '+m.r+'。','按「下一題」繼續。','ok')})}
-  else tip('再試一次：算 '+afterTxt(m,m.v)+'。','','bad')}}
+  else{calcWarn();tip('答案不對，數字沒有放進框框。','你按的是 '+typed()+'，要算的是 '+afterTxt(m,m.v)+'。按 C 清除，看清楚數字和符號再按一次。','bad')}}}
 $('#mnext').onclick=()=>mnew();
 /* calculator: follows the order rules (括號先算、先乘除後加減、由左至右) */
 const KEYS=['C','←','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','=','+'];
@@ -400,14 +408,15 @@ function ceval(str){const t=str.match(/\d+|[+−×÷()]/g)||[];let i=0;
  const expr=()=>{let v=term();while(t[i]==='+'||t[i]==='−'){const o=t[i++],w=term();v=o==='+'?v+w:v-w}return v};
  const v=expr();if(i!==t.length)throw 0;return v}
 function cshow(res){$('#cexp').textContent=cx.replace(/([+−×÷])/g,' $1 ');$('#cres').textContent=res??(cx.match(/\d+$/)?.[0]||'0')}
-$('#ckeys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+$('#ckeys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;$('#calc').classList.remove('warn');
  if(k==='C'){cx='';cdone=false;return cshow()}
  if(cdone){cdone=false;if(/\d|\(/.test(k))cx=''}
  if(k==='←'){cx=cx.slice(0,-1);return cshow()}
  if(k==='='){try{const v=ceval(cx);cdone=true;cshow('= '+(Number.isInteger(v)?v:+v.toFixed(4)));onCalc(v)}catch(err){cshow(err===1?'不能除以 0':'算式不完整')}return}
  if('+−×÷'.includes(k)&&/[+−×÷]$/.test(cx))cx=cx.slice(0,-1);
  cx+=k;cshow()};
-function calcShow(on){$('#calc').hidden=!on;cx='';cdone=false;cshow()}
+function calcWarn(){const c=$('#calc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake','warn');setTimeout(()=>c.classList.remove('shake'),550)}
+function calcShow(on){$('#calc').classList.remove('warn','shake');$('#calc').hidden=!on;cx='';cdone=false;cshow()}
 $('#mreplay').onclick=()=>mnew(M);
 
 /* ---------- tabs ---------- */
