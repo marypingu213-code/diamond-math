@@ -158,7 +158,7 @@ main>section,body>section{min-height:60vh}
 <section class="band" id="merge">
  <div class="wrap">
   <div class="tools"><h2 style="margin:0">併式：把兩個算式併成一個</h2><span class="score" id="msc">答對 0 / 0</span></div>
-  <p class="sub">① 上下各點一下<b>一樣的數</b>　② 看「先算」的算式搬進「再算」裡　③ 在併式下面畫線，標出先算的部分（不用算答案）</p>
+  <p class="sub">① 上下各點一下<b>一樣的數</b>　② 看「先算」的算式搬進「再算」裡，旁邊出現併式　③ 在併式下面畫線，標出先算的部分（不用算答案）</p>
   <div class="chips" id="act"></div>
   <div class="stage mstage" id="mg"></div>
   <div class="mtip" id="mtip"></div>
@@ -319,30 +319,28 @@ drawable($('#mg'),e=>M&&M.stage==='ul'&&e.target.closest('.mright')?M.el:null,(e
  if(i===f){M.stage='done';if(!M.wrong)msc[0]++;msc[1]++;el._lines=[line];draw(el);showChain()}
  else{if(!M.wrong)msc[1]++;M.wrong++;line.k='bad';el._lines=[line];draw(el);tip('不是這裡喔，再畫一次。','想一想：哪一段是剛剛從「先算」搬進來的？','bad');if(M.wrong>=2){M.stage='done';el._lines=[line,{i:f,k:'pen'}];draw(el);showChain()}}
  $('#msc').textContent=`答對 ${msc[0]} / ${msc[1]}`});
-function trail(){const mg=$('#mg'),svg=mg.querySelector('svg.trail');if(!M||!M.el||!svg||!mg.offsetWidth)return;const S=mg.getBoundingClientRect(),g=mg.querySelector('.grp').getBoundingClientRect();
- const[s0,t0]=seg(M.el._T,M.left?0:1),A=M.el.querySelector(`[data-k="${s0}"]`).getBoundingClientRect(),B=M.el.querySelector(`[data-k="${t0}"]`).getBoundingClientRect();
- const side=A.top>g.bottom+60&&Math.abs(A.left-g.left)<g.width*3?0:1;
- const top=Math.min(g.top,A.top)-S.top-26,x1=g.left+g.width/2-S.left,y1=side?g.top-S.top+2:g.bottom-S.top+2,x2=(A.left+B.right)/2-S.left,y2=A.top-S.top+2;
- const c=side?`C${x1} ${top} ${x2} ${top} ${x2} ${y2}`:`C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}`;
- svg.innerHTML=`<defs><marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><path d="M${x1} ${y1} ${c}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#ma)" opacity=".75"/>`}
+function trail(){const mg=$('#mg'),svg=mg.querySelector('svg.trail');if(!M||!M.el||!svg||!mg.offsetWidth)return;const S=mg.getBoundingClientRect(),g=mg.querySelector('.grp').getBoundingClientRect(),V=mg.querySelector('[data-id="v2"]').getBoundingClientRect();
+ const x1=g.left+g.width/2-S.left,y1=g.bottom-S.top+2,x2=V.left+V.width/2-S.left,y2=V.top-S.top-2,my=(y1+y2)/2;
+ svg.innerHTML=`<defs><marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><path d="M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#ma)" opacity=".8"/>`}
 const roM=new ResizeObserver(trail);roM.observe($('#mg'));
 async function merge(){const m=M,mg=$('#mg'),rm=RM();
  [m.sel[1],m.sel[2]].forEach(b=>b.classList.add('blink'));tip('找到了！兩個都是 '+m.v+'。');await wait(rm?200:1000);if(M!==m)return;
- const e3=$('#e3');e3.innerHTML=rest(m,false,'v3');await wait(rm?0:350);if(M!==m)return;
- const S=mg.getBoundingClientRect(),grp=mg.querySelector('.grp'),G=grp.getBoundingClientRect(),vt=mg.querySelector('[data-id="v3"]'),V=vt.getBoundingClientRect();
+ const e3=$('#e3');
+ const S=mg.getBoundingClientRect(),grp=mg.querySelector('.grp'),G=grp.getBoundingClientRect(),vt=mg.querySelector('[data-id="v2"]'),V=vt.getBoundingClientRect();
  tip(`② 把「先算」的 ${m.a} ${SYM[m.o1]} ${m.b} 搬到 ${m.v} 的位置……`);
  const cl=document.createElement('div');cl.className='fly';cl.innerHTML=[m.a,SYM[m.o1],m.b].map(x=>tk(x)).join('');cl.style.left=(G.left-S.left)+'px';cl.style.top=(G.top-S.top)+'px';mg.append(cl);
  const dx=(V.left+V.width/2)-(G.left+G.width/2),dy=(V.top+V.height/2)-(G.top+G.height/2);vt.classList.add('fade');
- await cl.animate([{transform:'translate(0,0)'},{transform:`translate(${dx*.6}px,${dy*.6-36}px)`,offset:.6},{transform:`translate(${dx}px,${dy}px)`}],{duration:rm?1:1400,easing:'ease-in-out',fill:'forwards'}).finished;
+ await cl.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,${dy}px)`}],{duration:rm?1:1400,easing:'ease-in-out',fill:'forwards'}).finished;
  if(M!==m)return;
+ m.el={_T:toks(m.fe)};trail();await wait(rm?0:900);if(M!==m)return;
  e3.innerHTML='';m.el=mount(e3,m.fe);const[s0,t0]=seg(m.el._T,m.left?0:1);
  for(let k=s0;k<=t0;k++){m.el.querySelector(`[data-k="${k}"]`).classList.add(m.el._T[k].t==='p'?'np':'ins')}
- cl.remove();trail();draw(m.el);
+ cl.animate([{opacity:1},{opacity:0}],{duration:rm?1:500,fill:'forwards'}).finished.then(()=>cl.remove());vt.classList.remove('fade');trail();draw(m.el);
  const nf={...m.fe,p:0},f0=first(nf),[n0,n1,n2]=nf.n,part=f0===0?`${n0} ${SYM[nf.o[0]]} ${n1}`:`${n1} ${SYM[nf.o[1]]} ${n2}`,plain=`${n0} ${SYM[nf.o[0]]} ${n1} ${SYM[nf.o[1]]} ${n2}`;
  await wait(rm?0:700);if(M!==m)return;
  if(m.need)tip('要加 ( )！','如果寫成 '+plain+'，會先算 '+part+'（'+rule(nf)+'），和原本先算的不一樣，所以要用 ( ) 把先算的部分圍起來。');
  else tip('不用加 ( )。','寫成 '+plain+' 時，本來就會先算 '+part+'（'+rule(nf)+'），和原本的順序一樣。');
- const p3=document.createElement('div');p3.style.marginTop='8px';p3.textContent='③ 在右邊的併式下面，直接畫線標出先算的部分。';$('#mtip').append(p3);
+ const p3=document.createElement('div');p3.style.marginTop='8px';p3.textContent='③ 在併式下面，直接畫線標出先算的部分。';$('#mtip').append(p3);
  m.stage='ul';$('#mreplay').hidden=false}
 function showChain(){const m=M,after=m.left?`<span class="hl">${m.v}</span> ${SYM[m.o2]} ${m.c}`:`${m.c} ${SYM[m.o2]} <span class="hl">${m.v}</span>`;
  $('#chain').innerHTML=`<div><span class="eqs">=</span> ${after}</div><div><span class="eqs">=</span> ${m.r}</div>`;
