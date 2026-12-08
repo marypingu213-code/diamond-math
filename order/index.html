@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>四則運算先算哪裡</title>
-<meta name="claude:search" content="四年級整數四則兩步驟計算的互動練習：學生點一下要先算的運算符號，就會在那兩個數下面畫上紅色底線，判斷由左至右、括號先算、先乘除後加減三個規則。附逐題練習、計算步驟、併式（把兩個算式上下點選相同的數後，以動畫搬移合併並自動加括號），以及可對答案、可列印的學習單。">
+<meta name="claude:search" content="四年級整數四則兩步驟計算的互動練習：學生用手指或滑鼠直接在要先算的兩個數下面畫線，判斷由左至右、括號先算、先乘除後加減三個規則。附逐題練習、計算步驟、併式（上下點選相同的數後，以動畫把先算的算式搬進右側併式並自動加括號，可前後對照），以及可對答案、可列印的學習單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +41,7 @@ h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 6px;font-weight:90
 .ex.ro button.o{cursor:default;min-width:0;padding:0 .14em}
 .ex.ro button.o:hover{border-color:transparent;background:none}
 .ex>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.ex .o{padding:0 .22em}
 .big .ex{font-size:clamp(36px,7vw,60px);padding-bottom:24px}
 .prac{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
@@ -73,9 +74,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offs
 .kv{color:var(--pen);font:800 .8em Nunito,sans-serif;margin-left:.4em;display:none}
 .showkey .kv{display:inline}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.jump{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
-.jump a{color:#fff;font-weight:700}
-.stage{position:relative;background:var(--soft);border-radius:14px;padding:18px 14px 22px;overflow:hidden}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.tabs a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font-weight:700;background:rgba(255,255,255,.16);min-height:44px}
+.tabs a[aria-current=true]{background:var(--bg);color:var(--ink)}
+main>section,body>section{min-height:60vh}
+#qb,.wrow,.mright{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#qb{cursor:crosshair}.wrow .ex,.mright .ex{cursor:crosshair}
+.wrow{padding:2px 0}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:center}
+.mright{border-left:2px dotted var(--ghost);padding-left:28px;min-height:200px;display:flex;flex-direction:column;justify-content:center}
+.mright .chain{margin-left:4.4em}
+@media(max-width:900px){.mgrid{grid-template-columns:minmax(0,1fr)}.mright{border-left:0;border-top:2px dotted var(--ghost);padding:22px 0 0;min-height:0}}
+.stage{position:relative;background:var(--soft);border-radius:14px;padding:40px 14px 22px;overflow:hidden}
 .stage>svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mrow{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;min-height:84px;overflow-x:auto;padding:4px 0}
 .mrow+.mrow{margin-top:26px}
@@ -84,7 +94,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offs
 .eq .tk{padding:4px .12em}
 .eq button.tk{font:inherit;color:inherit;background:none;border:3px solid transparent;border-radius:50%;padding:4px .3em;min-height:56px;cursor:pointer}
 .eq button.tk:hover{border-color:var(--line)}
-.eq .r1{color:var(--blue)}
+.eq .r1,.eq button.tk.r1{color:var(--blue)}
 .eq button.tk.sel{border-color:var(--pen)}
 .eq .fade{opacity:.1;transition:opacity .5s}
 .blink{animation:blink .3s 3}
@@ -102,15 +112,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offs
 @media (prefers-reduced-motion:reduce){.blink,.ex .np{animation:none}}
 @media(max-width:900px){.rules{grid-template-columns:minmax(0,1fr)}.prac{grid-template-columns:minmax(0,1fr)}.sheet{grid-template-columns:repeat(2,minmax(0,1fr))}.cell:nth-child(3n){border-right:1px dotted var(--ghost)}.cell:nth-child(2n){border-right:0}}
 @media(max-width:560px){.sheet{grid-template-columns:minmax(0,1fr)}.cell{border-right:0!important}}
-@media print{header,.noprint,#rules,#practice{display:none!important}body{background:#fff;color:#000}.band{padding:0}.sheet{grid-template-columns:repeat(3,1fr)}.cell{break-inside:avoid;border-color:#999}.cell:nth-child(3n){border-right:0}.cell:nth-child(2n){border-right:1px dotted #999}.cell:nth-child(3n){border-right:0}.ex button.o{border:0;background:none}.ptitle{display:block!important}}
+@media print{header,.noprint,#rules,#practice,#merge{display:none!important}#ws{display:block!important}body{background:#fff;color:#000}.band{padding:0}.sheet{grid-template-columns:repeat(3,1fr)}.cell{break-inside:avoid;border-color:#999}.cell:nth-child(3n){border-right:0}.cell:nth-child(2n){border-right:1px dotted #999}.cell:nth-child(3n){border-right:0}.ex button.o{border:0;background:none}.ptitle{display:block!important}}
 </style>
 </head>
 <body>
-<header class="band">
+<header class="band" style="padding-bottom:0">
  <div class="wrap">
   <h1>四則運算：先算哪裡？</h1>
-  <p>四年級整數四則兩步驟計算。<b>點一下要先算的符號</b>，就會在那兩個數下面畫上底線。　<a href="../index.html">⬅ 回數學挑戰區</a></p>
-  <nav class="jump"><a href="#rules">三個規則</a><a href="#practice">畫底線練習</a><a href="#merge">併式</a><a href="#ws">學習單</a></nav>
+  <p>四年級整數四則兩步驟計算。用手指或滑鼠<b>直接在先算的部分下面畫線</b>。　<a href="../index.html">⬅ 回數學挑戰區</a></p>
+  <nav class="tabs"><a href="#rules">三個規則</a><a href="#practice">畫底線練習</a><a href="#merge">併式</a><a href="#ws">學習單</a></nav>
  </div>
 </header>
 
@@ -132,7 +142,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offs
   <div class="chips" id="cat"></div>
   <div class="prac">
    <div class="panel">
-    <p style="margin:0;font-weight:700">① 點一下要先算的符號，畫上底線</p>
+    <p style="margin:0;font-weight:700">① 在先算的部分下面，直接畫一條線</p>
     <div class="qbox big" id="qb"></div>
     <div class="fb" id="fb"></div>
     <div class="chips" style="margin:0"><button class="pri" id="next">下一題</button></div>
@@ -148,7 +158,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offs
 <section class="band" id="merge">
  <div class="wrap">
   <div class="tools"><h2 style="margin:0">併式：把兩個算式併成一個</h2><span class="score" id="msc">答對 0 / 0</span></div>
-  <p class="sub">① 上下各點一下<b>一樣的數</b>　② 看「先算」的算式搬進「再算」裡　③ 點符號，畫出先算的部分（不用算答案）</p>
+  <p class="sub">① 上下各點一下<b>一樣的數</b>　② 看「先算」的算式搬進「再算」裡　③ 在併式下面畫線，標出先算的部分（不用算答案）</p>
   <div class="chips" id="act"></div>
   <div class="stage mstage" id="mg"></div>
   <div class="mtip" id="mtip"></div>
@@ -161,7 +171,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offs
   <h2 class="ptitle" style="display:none">四則運算：畫底線，標出先算的部分　姓名：＿＿＿＿＿</h2>
   <div class="noprint">
    <h2>學習單</h2>
-   <p class="sub">像課本一樣一格一題，點符號畫底線，寫完按「對答案」。也可以印出來讓學生用筆畫。</p>
+   <p class="sub">像課本一樣一格一題，直接在先算的部分下面畫線，寫完按「對答案」。也可以印出來讓學生用筆畫。</p>
    <div class="chips" id="wmode"></div>
    <div class="tools"><div class="chips" style="margin:0"><button class="pri" id="wnew">換一張</button><button id="wcheck">對答案</button><button id="wkey">顯示答案</button><button id="wclear">清除底線</button><button id="wprint">列印</button></div><span class="score" id="wsc"></span></div>
   </div>
@@ -207,40 +217,53 @@ function toks(e){const[a,b,c]=e.n,N=v=>({t:'n',v}),O=i=>({t:'o',i,v:SYM[e.o[i]]}
 function seg(T,i){const k=T.findIndex(t=>t.t==='o'&&t.i===i);let s=k-1,t=k+1;
  if(T[s].v===')')s=T.findIndex(x=>x.v==='(');if(T[t].v==='(')t=T.findIndex(x=>x.v===')');
  if(T[s-1]&&T[s-1].v==='('&&T[t+1]&&T[t+1].v===')'){s--;t++}return[s,t]}
-function exHTML(e,ro){return toks(e).map((t,k)=>t.t==='o'?`<button class="t o" type="button" data-i="${t.i}" data-k="${k}" ${ro?'tabindex="-1"':''} aria-label="先算 ${t.v} 這一段">${t.v}</button>`:`<span class="t${t.t==='p'?' p':''}" data-k="${k}">${t.v}</span>`).join('')+'<svg aria-hidden="true"></svg>'}
-function mount(host,e,ro){const el=document.createElement('span');el.className='ex'+(ro?' ro':'');el.innerHTML=exHTML(e,ro);el._e=e;el._T=toks(e);el._lines=[];host.append(el);return el}
-const COL={pen:'var(--pen)',bad:'var(--ghost)',key:'var(--pen)',ghost:'var(--ghost)'};
+function mount(host,e){const el=document.createElement('span');el.className='ex';
+ el.innerHTML=toks(e).map((t,k)=>`<span class="t${t.t==='p'?' p':t.t==='o'?' o':''}" data-k="${k}">${t.v}</span>`).join('')+'<svg aria-hidden="true"></svg>';
+ el._e=e;el._T=toks(e);el._lines=[];host.append(el);return el}
+const COL={pen:'var(--pen)',bad:'var(--ghost)',key:'var(--pen)'};
+function segX(el,i){const W=el.getBoundingClientRect(),[s,t]=seg(el._T,i);return[el.querySelector(`[data-k="${s}"]`).getBoundingClientRect().left-W.left,el.querySelector(`[data-k="${t}"]`).getBoundingClientRect().right-W.left]}
 function draw(el){const svg=el.querySelector('svg');if(!el._lines.length){svg.innerHTML='';return}const W=el.getBoundingClientRect();if(!W.width)return;
- svg.innerHTML=el._lines.map(l=>{const[s,t]=seg(el._T,l.i),A=el.querySelector(`[data-k="${s}"]`).getBoundingClientRect(),B=el.querySelector(`[data-k="${t}"]`).getBoundingClientRect();
-  const x1=A.left-W.left+2,x2=B.right-W.left-2,y=W.height-9,w=x2-x1;
-  return`<path d="M${x1} ${y} C${x1+w*.3} ${y+4} ${x1+w*.65} ${y-3} ${x2} ${y+1}" fill="none" stroke="${COL[l.k]}" stroke-width="${l.k==='pen'||l.k==='key'?3.5:3}" stroke-linecap="round" ${l.k==='bad'||l.k==='key'?'stroke-dasharray="7 6"':''}/>`}).join('')}
+ svg.innerHTML=el._lines.map(l=>{
+  if(l.pts){const sx=W.width/l.w;return`<polyline points="${l.pts.map(([x,y])=>`${(x*sx).toFixed(1)},${y.toFixed(1)}`).join(' ')}" fill="none" stroke="${COL[l.k]}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`}
+  const[x1,x2]=segX(el,l.i).map((v,j)=>v+(j?-2:2)),y=W.height-9,w=x2-x1;
+  return`<path d="M${x1} ${y} C${x1+w*.3} ${y+4} ${x1+w*.65} ${y-3} ${x2} ${y+1}" fill="none" stroke="${COL[l.k]}" stroke-width="3.5" stroke-linecap="round" ${l.k==='key'?'stroke-dasharray="7 6"':''}/>`}).join('')}
 const redraw=()=>document.querySelectorAll('.ex').forEach(draw);
 const roAll=new ResizeObserver(redraw);roAll.observe(document.body);
 document.fonts&&document.fonts.ready.then(redraw);
+/* freehand underline: host is the area you can draw in; getEl returns the expression under it */
+function drawable(host,getEl,done){let cur=null;
+ host.addEventListener('pointerdown',e=>{const el=getEl(e);if(!el||el._lock)return;e.preventDefault();host.setPointerCapture(e.pointerId);
+  const W=el.getBoundingClientRect();cur={el,W,pts:[[e.clientX-W.left,e.clientY-W.top]],prev:el._lines};el._lines=[{k:'pen',pts:cur.pts,w:W.width}];draw(el)});
+ host.addEventListener('pointermove',e=>{if(!cur)return;cur.pts.push([e.clientX-cur.W.left,e.clientY-cur.W.top]);draw(cur.el)});
+ const end=()=>{if(!cur)return;const{el,pts,W,prev}=cur;cur=null;const xs=pts.map(p=>p[0]),a=Math.min(...xs),b=Math.max(...xs);
+  if(b-a<18){el._lines=prev;draw(el);return}
+  let best=null,bs=0;[0,1].forEach(i=>{const[s,t]=segX(el,i),inter=Math.max(0,Math.min(b,t)-Math.max(a,s)),uni=Math.max(b,t)-Math.min(a,s),sc=inter/uni;if(sc>bs){bs=sc;best=i}});
+  done(el,bs>=.45?best:null,{k:'pen',pts,w:W.width})};
+ host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end)}
 
 /* ---------- rule demos ---------- */
-document.querySelectorAll('[data-demo]').forEach(h=>{const[a,b,c,o1,o2,p]=h.dataset.demo.split(',');const e={n:[+a,+b,+c],o:[o1,o2],p:+p};const el=mount(h,e,true);el._lines=[{i:first(e),k:'pen'}];const r=calc(e);h.insertAdjacentHTML('beforeend',`<span class="muted" style="font:800 20px Nunito,sans-serif;margin-left:6px">= ${r.r}</span>`)});
+document.querySelectorAll('[data-demo]').forEach(h=>{const[a,b,c,o1,o2,p]=h.dataset.demo.split(',');const e={n:[+a,+b,+c],o:[o1,o2],p:+p};const el=mount(h,e);el._lines=[{i:first(e),k:'pen'}];h.insertAdjacentHTML('beforeend',`<span class="muted" style="font:800 20px Nunito,sans-serif;margin-left:6px">= ${calc(e).r}</span>`)});
 
 /* ---------- practice ---------- */
 const CATS={mix:'混合',pa:'括號先算',md:'先乘除後加減',lr:'由左至右'};let cat='mix',P,sc=[0,0];
 $('#cat').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${k==='mix'}">${v}</button>`).join('');
 $('#cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;$('#cat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));next()};
-function next(){const e=gen(cat);P={e,c:calc(e),wrong:0,done:false};$('#qb').innerHTML='';P.el=mount($('#qb'),e,false);$('#fb').className='fb';$('#fb').textContent='';
+function next(){const e=gen(cat);P={e,c:calc(e),wrong:0,done:false};$('#qb').innerHTML='';P.el=mount($('#qb'),e);$('#fb').className='fb';$('#fb').textContent='';
  $('#steps').innerHTML='<p class="muted" style="margin:0">先在左邊畫對底線，這裡就會出現計算步驟。</p>';draw(P.el)}
-$('#qb').onclick=ev=>{const b=ev.target.closest('button.o');if(!b||P.done)return;const i=+b.dataset.i,fb=$('#fb'),R=rule(P.e);
- if(i===P.c.f){P.done=true;if(P.wrong===0)sc[0]++;sc[1]++;P.el._lines=[{i,k:'pen'}];fb.className='fb ok';fb.innerHTML=`答對了！<span class="rtag">${R}</span><small>${WHY[R]}</small>`;showSteps()}
- else{P.wrong++;if(P.wrong===1)sc[1]++;P.el._lines=[{i,k:'bad'}];fb.className='fb bad';
-  fb.innerHTML=P.wrong<2?'不是這裡喔，再想想。<small>有括號嗎？有乘除和加減混在一起嗎？都沒有就由左至右。</small>':`應該先算紅線這一段。<span class="rtag">${R}</span><small>${WHY[R]}</small>`;
-  if(P.wrong>=2){P.done=true;P.el._lines=[{i,k:'bad'},{i:P.c.f,k:'pen'}];showSteps()}}
- $('#sc').textContent=`答對 ${sc[0]} / ${sc[1]}`;draw(P.el)};
+drawable($('#qb'),()=>P&&!P.done?P.el:null,(el,i,line)=>{const fb=$('#fb'),R=rule(P.e);
+ if(i==null){el._lines=[];draw(el);fb.className='fb bad';fb.innerHTML='線要畫在兩個數的下面喔，再畫一次。<small>從第一個數畫到第二個數。</small>';return}
+ if(i===P.c.f){P.done=true;if(P.wrong===0)sc[0]++;sc[1]++;el._lines=[line];fb.className='fb ok';fb.innerHTML=`答對了！<span class="rtag">${R}</span><small>${WHY[R]}</small>`;showSteps()}
+ else{P.wrong++;if(P.wrong===1)sc[1]++;line.k='bad';el._lines=[line];fb.className='fb bad';
+  fb.innerHTML=P.wrong<2?'不是這裡喔，再畫一次。<small>有括號嗎？有乘除和加減混在一起嗎？都沒有就由左至右。</small>':`應該先算紅線這一段。<span class="rtag">${R}</span><small>${WHY[R]}</small>`;
+  if(P.wrong>=2){P.done=true;el._lines=[line,{i:P.c.f,k:'pen'}];showSteps()}}
+ $('#sc').textContent=`答對 ${sc[0]} / ${sc[1]}`;draw(el)});
 function showSteps(){const[a,b,c]=P.e.n,[o1,o2]=P.e.o,f=P.c.f;const s1=f===0?`${a} ${SYM[o1]} ${b}`:`${b} ${SYM[o2]} ${c}`;
  const st=$('#steps');st.innerHTML=`<div class="sl"><b>先算</b><span>${s1} =</span><input id="i1" inputmode="numeric" autocomplete="off" aria-label="第一步答案"></div><div id="s2"></div><div class="fb" id="fb2"></div>`;
- const i1=$('#i1');i1.focus({preventScroll:true});
- i1.onkeydown=e=>{if(e.key==='Enter')chk1()};i1.onchange=chk1;
+ const i1=$('#i1');i1.onkeydown=e=>{if(e.key==='Enter')chk1()};i1.onchange=chk1;
  function chk1(){const ok=+i1.value===P.c.v1&&i1.value.trim()!=='';i1.className=ok?'ok':'bad';if(!ok){$('#fb2').className='fb bad';$('#fb2').textContent=i1.value.trim()?'再算一次第一步。':'';return}
   $('#fb2').textContent='';if($('#i2'))return;const s2=f===0?`${P.c.v1} ${SYM[o2]} ${c}`:`${a} ${SYM[o1]} ${P.c.v1}`;
   $('#s2').innerHTML=`<div class="sl"><b>再算</b><span>${s2} =</span><input id="i2" inputmode="numeric" autocomplete="off" aria-label="最後答案"></div>`;
-  const i2=$('#i2');i2.focus({preventScroll:true});const c2=()=>{const ok2=+i2.value===P.c.r&&i2.value.trim()!=='';i2.className=ok2?'ok':'bad';const f2=$('#fb2');f2.className='fb '+(ok2?'ok':'bad');f2.textContent=ok2?`完成！${P.el.textContent.trim()} = ${P.c.r}`:'再算一次第二步。'};
+  const i2=$('#i2');i2.focus({preventScroll:true});const c2=()=>{const ok2=+i2.value===P.c.r&&i2.value.trim()!=='';i2.className=ok2?'ok':'bad';const f2=$('#fb2');f2.className='fb '+(ok2?'ok':'bad');f2.textContent=ok2?`完成！答案是 ${P.c.r}`:'再算一次第二步。'};
   i2.onkeydown=e=>{if(e.key==='Enter')c2()};i2.onchange=c2}}
 $('#next').onclick=next;
 
@@ -251,16 +274,17 @@ $('#wmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;wm=b.dat
 function wnew(){const sh=$('#sheet');sh.innerHTML='';sh.classList.remove('showkey');$('#wkey').textContent='顯示答案';$('#wsc').textContent='';cells=[];
  const groups=wm==='pair'?Array.from({length:6},genPair):Array.from({length:12},()=>[gen(wm)]);
  groups.forEach((g,gi)=>{const c=document.createElement('div');c.className='cell';c.innerHTML=`<span class="badge">${gi+1}</span><div class="exs"></div>`;sh.append(c);
-  g.forEach(e=>{const row=document.createElement('div');c.querySelector('.exs').append(row);const el=mount(row,e,false);el._pick=null;row.insertAdjacentHTML('beforeend',`<span class="kv">= ${calc(e).r}</span><span class="mk"></span>`);cells.push(el)})});
+  g.forEach(e=>{const row=document.createElement('div');row.className='wrow';c.querySelector('.exs').append(row);const el=mount(row,e);el._pick=null;row.insertAdjacentHTML('beforeend',`<span class="kv">= ${calc(e).r}</span><span class="mk"></span>`);cells.push(el)})});
  redraw()}
-$('#sheet').onclick=ev=>{const b=ev.target.closest('button.o');if(!b)return;const el=b.closest('.ex');el._pick=+b.dataset.i;el._lines=[{i:el._pick,k:'pen'}];el.parentNode.querySelector('.mk').textContent='';draw(el)};
+drawable($('#sheet'),e=>{const r=e.target.closest('.wrow');return r?r.querySelector('.ex'):null},(el,i,line)=>{el._pick=i;el._user=line;el._lines=i==null?[]:[line];el.parentNode.querySelector('.mk').textContent='';draw(el)});
 $('#wcheck').onclick=()=>{let r=0;cells.forEach(el=>{const f=first(el._e),mk=el.parentNode.querySelector('.mk');
-  if(el._pick===f){r++;mk.className='mk ok';mk.textContent='✓'}else{mk.className='mk bad';mk.textContent=el._pick==null?'✗ 沒畫':'✗';el._lines=(el._pick==null?[]:[{i:el._pick,k:'bad'}]).concat([{i:f,k:'key'}])}draw(el)});
+  if(el._pick===f){r++;mk.className='mk ok';mk.textContent='✓'}else{mk.className='mk bad';mk.textContent=el._pick==null?'✗ 沒畫':'✗';el._lines=(el._pick==null?[]:[{...el._user,k:'bad'}]).concat([{i:f,k:'key'}])}draw(el)});
  $('#wsc').textContent=`答對 ${r} / ${cells.length}`};
 $('#wkey').onclick=()=>{const sh=$('#sheet'),on=sh.classList.toggle('showkey');$('#wkey').textContent=on?'隱藏答案':'顯示答案';
- cells.forEach(el=>{const f=first(el._e);if(on){if(el._pick!==f)el._lines=[{i:f,k:'key'}]}else{el._lines=el._pick==null?[]:[{i:el._pick,k:'pen'}]}draw(el)})};
+ cells.forEach(el=>{const f=first(el._e);if(on){if(el._pick!==f)el._lines=[{i:f,k:'key'}]}else{el._lines=el._pick==null?[]:[el._user]}draw(el)})};
 $('#wclear').onclick=()=>{cells.forEach(el=>{el._pick=null;el._lines=[];el.parentNode.querySelector('.mk').textContent='';draw(el)});$('#wsc').textContent=''};
 $('#wprint').onclick=()=>{try{window.print()}catch{}};
+
 /* ---------- merge (併式) ---------- */
 const ACTS={a1:'活動1 加減兩步驟',a2:'活動2 乘除兩步驟',a3:'活動3 加減與乘',a4:'活動4 加減與除',a5:'活動5 四則混合'};let act='a1',M,msc=[0,0];
 $('#act').innerHTML=Object.entries(ACTS).map(([k,v])=>`<button class="chip" data-a="${k}" aria-pressed="${k==='a1'}">${v}</button>`).join('');
@@ -274,62 +298,65 @@ function genMerge(a){for(let k=0;k<5000;k++){const[o1,o2]=opsFor(a),left=Math.ra
   const need=left?(!hi(o1)&&hi(o2)):!(!hi(o2)&&hi(o1));
   const fe=left?{n:[x,y,c],o:[o1,o2],p:need?1:0}:{n:[c,x,y],o:[o2,o1],p:need?2:0};const cc=calc(fe);if(!cc||cc.r!==r)continue;
   return{a:x,b:y,o1,v,c,o2,left,r,need,fe}}return genMerge('a1')}
-const tk=(v,cls='',btn=false,id='')=>btn?`<button class="tk ${cls}" type="button" data-id="${id}">${v}</button>`:`<span class="tk ${cls}">${v}</span>`;
-function mnew(){M=genMerge(act);M.stage='pick';M.sel={};M.wrong=0;const m=M,mg=$('#mg');
- const r2=m.left?tk(m.v,'',true,'v2')+tk(SYM[m.o2])+tk(m.c,'',true,'c'):tk(m.c,'',true,'c')+tk(SYM[m.o2])+tk(m.v,'',true,'v2');
- mg.innerHTML=`<svg class="trail" aria-hidden="true"></svg><div class="mrow"><span class="lab">先算</span><span class="eq" id="e1"><span class="grp" style="display:inline-flex;align-items:center">${tk(m.a,'r1',true,'a')+tk(SYM[m.o1],'r1')+tk(m.b,'r1',true,'b')}</span>${tk('=')}${tk(m.v,'',true,'v1')}</span></div>
-  <div class="mrow" id="row2"><span class="lab">再算</span><span class="eq" id="e2">${r2}${tk('=')}${tk(m.r,'',true,'r')}</span></div><div class="chain" id="chain"></div>`;
- $('#mreplay').hidden=true;tip('① 上面和下面，各點一下「一樣的數」。','提示：先算出來的答案，再算時被拿來用了。')}
+const tk=(v,cls='',btn=false,id='')=>btn?`<button class="tk ${cls}" type="button" data-id="${id}">${v}</button>`:`<span class="tk ${cls}" ${id?`data-id="${id}"`:''}>${v}</span>`;
+const rest=(m,btn,id)=>m.left?tk(m.v,'',btn,id)+tk(SYM[m.o2])+tk(m.c,'',btn,btn?'c':''):tk(m.c,'',btn,btn?'c':'')+tk(SYM[m.o2])+tk(m.v,'',btn,id);
+function mnew(keep){const m=keep?{...keep}:genMerge(act);M=m;m.stage='pick';m.sel={};m.wrong=0;m.el=null;
+ $('#mg').innerHTML=`<svg class="trail" aria-hidden="true"></svg><div class="mgrid"><div class="mleft">
+  <div class="mrow"><span class="lab">先算</span><span class="eq" id="e1"><span class="grp" style="display:inline-flex;align-items:center">${tk(m.a,'r1',true,'a')+tk(SYM[m.o1],'r1')+tk(m.b,'r1',true,'b')}</span>${tk('=')}${tk(m.v,'',true,'v1')}</span></div>
+  <div class="mrow"><span class="lab">再算</span><span class="eq" id="e2">${rest(m,true,'v2')}${tk('=')}${tk(m.r,'',true,'r')}</span></div></div>
+  <div class="mright"><div class="mrow"><span class="lab">併式</span><span class="eq" id="e3"><span class="muted" style="font:700 16px 'Noto Sans TC',sans-serif">找到一樣的數後，併式會出現在這裡</span></span></div><div class="chain" id="chain"></div></div></div>`;
+ $('#mreplay').hidden=true;tip('① 上面和下面，各點一下「一樣的數」。','提示：先算出來的答案，再算時被拿來用了。');
+ if(keep){m.sel={1:$('#mg [data-id="v1"]'),2:$('#mg [data-id="v2"]')};m.sel[1].classList.add('sel');m.sel[2].classList.add('sel');m.stage='anim';merge()}}
 function tip(t,s='',cls=''){const el=$('#mtip');el.className='mtip '+cls;el.textContent=t;if(s){const sm=document.createElement('small');sm.textContent=s;el.append(sm)}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-$('#mg').addEventListener('click',ev=>{if(!M)return;
- if(M.stage==='pick'){const b=ev.target.closest('button.tk');if(!b)return;const row=b.closest('#e1')?1:2;
-  M.sel[row]?.classList.remove('sel');M.sel[row]=b;b.classList.add('sel');
-  if(M.sel[1]&&M.sel[2]){if(M.sel[1].dataset.id==='v1'&&M.sel[2].dataset.id==='v2'){M.stage='anim';merge(true)}
-   else{tip('這兩個數不一樣喔，再找找看。','找「先算」等號後面的答案，看看它在「再算」的哪裡。','bad');M.sel[1].classList.remove('sel');M.sel[2].classList.remove('sel');M.sel={}}}
-  return}
- if(M.stage==='ul'){const b=ev.target.closest('button.o');if(!b)return;const i=+b.dataset.i,f=first(M.fe),el=M.el;
-  if(i===f){M.stage='done';if(!M.wrong)msc[0]++;msc[1]++;el._lines=[{i,k:'pen'}];draw(el);showChain()}
-  else{if(!M.wrong)msc[1]++;M.wrong++;el._lines=[{i,k:'bad'}];draw(el);tip('不是這裡喔。','想一想：哪一段是剛剛從「先算」搬進來的？','bad');if(M.wrong>=2){M.stage='done';el._lines=[{i,k:'bad'},{i:f,k:'pen'}];draw(el);showChain()}}
-  $('#msc').textContent=`答對 ${msc[0]} / ${msc[1]}`}});
-function trail(){const mg=$('#mg'),svg=mg.querySelector('svg.trail');if(!M||!M.el||!svg){return}const S=mg.getBoundingClientRect(),g=mg.querySelector('.grp').getBoundingClientRect();
+$('#mg').addEventListener('click',ev=>{if(!M||M.stage!=='pick')return;const b=ev.target.closest('button.tk');if(!b)return;const row=b.closest('#e1')?1:2;
+ M.sel[row]?.classList.remove('sel');M.sel[row]=b;b.classList.add('sel');
+ if(M.sel[1]&&M.sel[2]){if(M.sel[1].dataset.id==='v1'&&M.sel[2].dataset.id==='v2'){M.stage='anim';merge()}
+  else{tip('這兩個數不一樣喔，再找找看。','找「先算」等號後面的答案，看看它在「再算」的哪裡。','bad');M.sel[1].classList.remove('sel');M.sel[2].classList.remove('sel');M.sel={}}}});
+drawable($('#mg'),e=>M&&M.stage==='ul'&&e.target.closest('.mright')?M.el:null,(el,i,line)=>{const f=first(M.fe);
+ if(i==null){el._lines=[];draw(el);tip('線要畫在兩個數的下面喔，再畫一次。','','bad');return}
+ if(i===f){M.stage='done';if(!M.wrong)msc[0]++;msc[1]++;el._lines=[line];draw(el);showChain()}
+ else{if(!M.wrong)msc[1]++;M.wrong++;line.k='bad';el._lines=[line];draw(el);tip('不是這裡喔，再畫一次。','想一想：哪一段是剛剛從「先算」搬進來的？','bad');if(M.wrong>=2){M.stage='done';el._lines=[line,{i:f,k:'pen'}];draw(el);showChain()}}
+ $('#msc').textContent=`答對 ${msc[0]} / ${msc[1]}`});
+function trail(){const mg=$('#mg'),svg=mg.querySelector('svg.trail');if(!M||!M.el||!svg||!mg.offsetWidth)return;const S=mg.getBoundingClientRect(),g=mg.querySelector('.grp').getBoundingClientRect();
  const[s0,t0]=seg(M.el._T,M.left?0:1),A=M.el.querySelector(`[data-k="${s0}"]`).getBoundingClientRect(),B=M.el.querySelector(`[data-k="${t0}"]`).getBoundingClientRect();
- const x1=g.left+g.width/2-S.left,y1=g.bottom-S.top+2,x2=(A.left+B.right)/2-S.left,y2=A.top-S.top+4,mx=(x1+x2)/2;
- svg.innerHTML=`<defs><marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><path d="M${x1} ${y1} C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#ma)" opacity=".75"/>`}
+ const side=A.top>g.bottom+60&&Math.abs(A.left-g.left)<g.width*3?0:1;
+ const top=Math.min(g.top,A.top)-S.top-26,x1=g.left+g.width/2-S.left,y1=side?g.top-S.top+2:g.bottom-S.top+2,x2=(A.left+B.right)/2-S.left,y2=A.top-S.top+2;
+ const c=side?`C${x1} ${top} ${x2} ${top} ${x2} ${y2}`:`C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}`;
+ svg.innerHTML=`<defs><marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><path d="M${x1} ${y1} ${c}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#ma)" opacity=".75"/>`}
 const roM=new ResizeObserver(trail);roM.observe($('#mg'));
-async function merge(blink){const m=M,mg=$('#mg'),rm=RM();
- if(blink){[m.sel[1],m.sel[2]].forEach(b=>b.classList.add('blink'));tip('找到了！兩個都是 '+m.v+'。');await wait(rm?200:1000);if(M!==m)return}
- const S=mg.getBoundingClientRect(),grp=mg.querySelector('.grp'),G=grp.getBoundingClientRect(),vt=mg.querySelector('[data-id="v2"]'),V=vt.getBoundingClientRect();
- tip('② 把「先算」的 '+`${m.a} ${SYM[m.o1]} ${m.b}`+' 搬到 '+m.v+' 的位置……');
+async function merge(){const m=M,mg=$('#mg'),rm=RM();
+ [m.sel[1],m.sel[2]].forEach(b=>b.classList.add('blink'));tip('找到了！兩個都是 '+m.v+'。');await wait(rm?200:1000);if(M!==m)return;
+ const e3=$('#e3');e3.innerHTML=rest(m,false,'v3');await wait(rm?0:350);if(M!==m)return;
+ const S=mg.getBoundingClientRect(),grp=mg.querySelector('.grp'),G=grp.getBoundingClientRect(),vt=mg.querySelector('[data-id="v3"]'),V=vt.getBoundingClientRect();
+ tip(`② 把「先算」的 ${m.a} ${SYM[m.o1]} ${m.b} 搬到 ${m.v} 的位置……`);
  const cl=document.createElement('div');cl.className='fly';cl.innerHTML=[m.a,SYM[m.o1],m.b].map(x=>tk(x)).join('');cl.style.left=(G.left-S.left)+'px';cl.style.top=(G.top-S.top)+'px';mg.append(cl);
- const dx=(V.left+V.width/2)-(G.left+G.width/2),dy=(V.top+V.height/2)-(G.top+G.height/2);
- vt.classList.add('fade');mg.querySelector('[data-id="r"]').classList.add('fade');mg.querySelectorAll('#e2 .tk').forEach(x=>{if(x.textContent==='=')x.classList.add('fade')});
- grp.style.opacity=.35;
- await cl.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,${dy-30}px)`,offset:.6},{transform:`translate(${dx}px,${dy}px)`}],{duration:rm?1:1300,easing:'ease-in-out',fill:'forwards'}).finished;
+ const dx=(V.left+V.width/2)-(G.left+G.width/2),dy=(V.top+V.height/2)-(G.top+G.height/2);vt.classList.add('fade');
+ await cl.animate([{transform:'translate(0,0)'},{transform:`translate(${dx*.6}px,${dy*.6-36}px)`,offset:.6},{transform:`translate(${dx}px,${dy}px)`}],{duration:rm?1:1400,easing:'ease-in-out',fill:'forwards'}).finished;
  if(M!==m)return;
- const row=$('#row2');row.innerHTML='<span class="lab">併式</span>';const host=document.createElement('span');row.append(host);
- m.el=mount(host,m.fe,false);const[s0,t0]=seg(m.el._T,m.left?0:1);
- for(let k=s0;k<=t0;k++){const t=m.el.querySelector(`[data-k="${k}"]`);t.classList.add(m.el._T[k].t==='p'?'np':'ins')}
- cl.remove();grp.style.opacity=.55;mg.querySelector('[data-id="v1"]').classList.add('sel');trail();draw(m.el);
- const nf={...m.fe,p:0},f0=first(nf),[n0,n1,n2]=nf.n,part=f0===0?`${n0} ${SYM[nf.o[0]]} ${n1}`:`${n1} ${SYM[nf.o[1]]} ${n2}`;
- const plain=`${n0} ${SYM[nf.o[0]]} ${n1} ${SYM[nf.o[1]]} ${n2}`;
+ e3.innerHTML='';m.el=mount(e3,m.fe);const[s0,t0]=seg(m.el._T,m.left?0:1);
+ for(let k=s0;k<=t0;k++){m.el.querySelector(`[data-k="${k}"]`).classList.add(m.el._T[k].t==='p'?'np':'ins')}
+ cl.remove();trail();draw(m.el);
+ const nf={...m.fe,p:0},f0=first(nf),[n0,n1,n2]=nf.n,part=f0===0?`${n0} ${SYM[nf.o[0]]} ${n1}`:`${n1} ${SYM[nf.o[1]]} ${n2}`,plain=`${n0} ${SYM[nf.o[0]]} ${n1} ${SYM[nf.o[1]]} ${n2}`;
  await wait(rm?0:700);if(M!==m)return;
  if(m.need)tip('要加 ( )！','如果寫成 '+plain+'，會先算 '+part+'（'+rule(nf)+'），和原本先算的不一樣，所以要用 ( ) 把先算的部分圍起來。');
  else tip('不用加 ( )。','寫成 '+plain+' 時，本來就會先算 '+part+'（'+rule(nf)+'），和原本的順序一樣。');
- const t=$('#mtip'),p3=document.createElement('div');p3.style.marginTop='8px';p3.textContent='③ 在併式上點一下要先算的符號，畫出底線。';t.append(p3);
- M.stage='ul';$('#mreplay').hidden=false}
+ const p3=document.createElement('div');p3.style.marginTop='8px';p3.textContent='③ 在右邊的併式下面，直接畫線標出先算的部分。';$('#mtip').append(p3);
+ m.stage='ul';$('#mreplay').hidden=false}
 function showChain(){const m=M,after=m.left?`<span class="hl">${m.v}</span> ${SYM[m.o2]} ${m.c}`:`${m.c} ${SYM[m.o2]} <span class="hl">${m.v}</span>`;
  $('#chain').innerHTML=`<div><span class="eqs">=</span> ${after}</div><div><span class="eqs">=</span> ${m.r}</div>`;
- tip(M.wrong>=2?'先算的是紅線這一段：剛剛搬進來的部分。':'答對了！先算的就是剛剛搬進來的部分。',m.need?'( ) 表示先算的部分。':rule({...m.fe,p:0})+'，所以不用加 ( ) 也會先算這裡。',M.wrong>=2?'bad':'ok');trail()}
-$('#mnext').onclick=mnew;
-$('#mreplay').onclick=()=>{const m=M,wr=m.wrong,st=m.stage;mnew();M=Object.assign(M,{a:m.a,b:m.b,o1:m.o1,v:m.v,c:m.c,o2:m.o2,left:m.left,r:m.r,need:m.need,fe:m.fe});
- /* rebuild with same numbers */const keep=M;keep.stage='anim';
- const r2=keep.left?tk(keep.v,'',true,'v2')+tk(SYM[keep.o2])+tk(keep.c,'',true,'c'):tk(keep.c,'',true,'c')+tk(SYM[keep.o2])+tk(keep.v,'',true,'v2');
- $('#mg').innerHTML=`<svg class="trail" aria-hidden="true"></svg><div class="mrow"><span class="lab">先算</span><span class="eq" id="e1"><span class="grp" style="display:inline-flex;align-items:center">${tk(keep.a,'r1',true,'a')+tk(SYM[keep.o1],'r1')+tk(keep.b,'r1',true,'b')}</span>${tk('=')}${tk(keep.v,'sel',true,'v1')}</span></div><div class="mrow" id="row2"><span class="lab">再算</span><span class="eq" id="e2">${r2}${tk('=')}${tk(keep.r,'',true,'r')}</span></div><div class="chain" id="chain"></div>`;
- keep.sel={1:$('#mg [data-id="v1"]'),2:$('#mg [data-id="v2"]')};keep.sel[2].classList.add('sel');keep.wrong=0;merge(true)};
-next();wnew();mnew();
+ tip(m.wrong>=2?'先算的是紅線這一段：剛剛搬進來的部分。':'答對了！先算的就是剛剛搬進來的部分。',m.need?'( ) 表示先算的部分。':rule({...m.fe,p:0})+'，所以不用加 ( ) 也會先算這裡。',m.wrong>=2?'bad':'ok');trail()}
+$('#mnext').onclick=()=>mnew();
+$('#mreplay').onclick=()=>mnew(M);
+
+/* ---------- tabs ---------- */
+const TABS=['rules','practice','merge','ws'];
+function route(){const h=location.hash.slice(1),cur=TABS.includes(h)?h:'rules';TABS.forEach(t=>{$('#'+t).hidden=t!==cur;$(`.tabs a[href="#${t}"]`).setAttribute('aria-current',t===cur)});requestAnimationFrame(()=>{redraw();trail()})}
+addEventListener('hashchange',route);
+next();wnew();mnew();route();
 }
 </script>
+
 </body>
 </html>
