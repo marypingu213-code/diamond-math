@@ -85,7 +85,7 @@ main>section,body>section{min-height:60vh}
 .wrow{padding:2px 0}
 .mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:center}
 .mright{border-left:2px dotted var(--ghost);padding-left:28px;min-height:200px;display:flex;flex-direction:column;justify-content:center}
-.mright .chain{margin-left:4.4em}
+.mright .chain{margin-left:0}
 @media(max-width:900px){.mgrid{grid-template-columns:minmax(0,1fr)}.mright{border-left:0;border-top:2px dotted var(--ghost);padding:22px 0 0;min-height:0}}
 .stage{position:relative;background:var(--soft);border-radius:14px;padding:40px 14px 22px;overflow:hidden}
 .stage>svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -107,7 +107,8 @@ main>section,body>section{min-height:60vh}
 .ex .np{color:var(--pen);display:inline-block;animation:pop .6s ease-out}
 @keyframes pop{0%{transform:scale(2.4);opacity:0}100%{transform:scale(1);opacity:1}}
 .mstage .ex{font-size:clamp(28px,5.4vw,46px);padding-bottom:20px}
-.chain{font:800 clamp(22px,3.6vw,32px)/1.5 Nunito,"Noto Sans TC",sans-serif;margin:6px 0 0 calc(4.6em);color:var(--ink)}
+.chain{font:800 clamp(28px,5.4vw,46px)/1.45 Nunito,"Noto Sans TC",sans-serif;margin:2px 0 0;color:var(--ink)}
+.chain>div{margin-top:6px}
 .chain .eqs{color:var(--g)}.chain .hl{color:var(--pen)}
 .chain>div{animation:fadein .5s ease-out}
 @keyframes fadein{from{opacity:0;transform:translateY(-6px)}}
@@ -332,7 +333,8 @@ drawable($('#mg'),e=>M&&M.stage==='ul'&&e.target.closest('.mright')?M.el:null,(e
  if(i===f){if(!M.wrong)msc[0]++;msc[1]++;el._lines=[line];draw(el);step2()}
  else{if(!M.wrong)msc[1]++;M.wrong++;line.k='bad';el._lines=[line];draw(el);tip('不是這裡喔，再畫一次。','想一想：哪一段是剛剛從「先算」搬進來的？','bad');if(M.wrong>=2){el._lines=[line,{i:f,k:'pen'}];draw(el);step2()}}
  $('#msc').textContent=`答對 ${msc[0]} / ${msc[1]}`});
-function trail(){const mg=$('#mg'),svg=mg.querySelector('svg.trail');if(!M||!M.el||!svg||!mg.offsetWidth)return;const S=mg.getBoundingClientRect(),g=mg.querySelector('.grp').getBoundingClientRect(),V=mg.querySelector('[data-id="v2"]').getBoundingClientRect();
+function alignChain(){const ch=$('#chain'),ex=M&&M.el&&M.el.getBoundingClientRect?M.el:null;if(!ch||!ex)return;ch.style.paddingLeft=Math.max(0,ex.getBoundingClientRect().left-ch.getBoundingClientRect().left)+'px'}
+function trail(){alignChain();const mg=$('#mg'),svg=mg.querySelector('svg.trail');if(!M||!M.el||!svg||!mg.offsetWidth)return;const S=mg.getBoundingClientRect(),g=mg.querySelector('.grp').getBoundingClientRect(),V=mg.querySelector('[data-id="v2"]').getBoundingClientRect();
  const x1=g.left+g.width/2-S.left,y1=g.bottom-S.top+2,x2=V.left+V.width/2-S.left,y2=V.top-S.top-2,my=(y1+y2)/2;
  svg.innerHTML=`<defs><marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs><path d="M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#ma)" opacity=".8"/>`}
 const roM=new ResizeObserver(trail);roM.observe($('#mg'));
