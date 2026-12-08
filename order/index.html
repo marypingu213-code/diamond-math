@@ -70,6 +70,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offs
 .cell:nth-child(3n){border-right:0}
 .cell .ex{font-size:clamp(22px,2.4vw,27px)}
 .cell .exs{display:grid;gap:18px;overflow-x:auto}
+.phead{margin:8px 0 10px}
+.ptl{font-weight:900;font-size:22px;padding:6px 10px;border:2px dashed var(--line);border-radius:10px;background:var(--card);outline:none}
+.ptl:focus{border-color:var(--g)}
+.phint{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.pname{text-align:right;font-weight:700;font-size:18px;margin-top:8px}
+.pline{display:inline-block;width:12em;border-bottom:2px solid var(--ink);vertical-align:bottom;height:1.2em}
 .cell .badge{background:none;color:var(--g);border:2px solid var(--g);margin-top:8px}
 .mk{font-weight:800;font:800 18px Nunito,sans-serif;margin-left:6px}
 .mk.ok{color:var(--ok)}.mk.bad{color:var(--bad)}
@@ -133,7 +139,13 @@ main>section,body>section{min-height:60vh}
 @media(max-width:900px){.mbot{grid-template-columns:minmax(0,1fr)}.calc{max-width:380px}}
 @media(max-width:900px){.rules{grid-template-columns:minmax(0,1fr)}.prac{grid-template-columns:minmax(0,1fr)}.sheet{grid-template-columns:repeat(2,minmax(0,1fr))}.cell:nth-child(3n){border-right:1px dotted var(--ghost)}.cell:nth-child(2n){border-right:0}}
 @media(max-width:560px){.sheet{grid-template-columns:minmax(0,1fr)}.cell{border-right:0!important}}
-@media print{header,.noprint,#rules,#practice,#merge{display:none!important}#ws{display:block!important}body{background:#fff;color:#000}.band{padding:0}.sheet{grid-template-columns:repeat(3,1fr)}.cell{break-inside:avoid;border-color:#999}.cell:nth-child(3n){border-right:0}.cell:nth-child(2n){border-right:1px dotted #999}.cell:nth-child(3n){border-right:0}.ex button.o{border:0;background:none}.ptitle{display:block!important}}
+@page{size:A4 portrait;margin:12mm}
+@media print{header,.noprint,#rules,#practice,#merge{display:none!important}#ws{display:block!important;min-height:0;background:#fff!important}body{background:#fff;color:#000;font-size:12pt}.band{padding:0!important}.wrap{max-width:none}
+.phead{margin:0 0 4mm}.ptl{border:0;padding:0;font-size:17pt;background:none;color:#000}.pname{font-size:13pt;margin-top:3mm}.pline{width:48mm;border-color:#000}
+.sheet{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:1fr;height:238mm;border-top:1px dotted #888}
+.cell{break-inside:avoid;border-color:#888!important;border-right:1px dotted #888!important;align-content:start;padding:3mm}.cell:nth-child(3n){border-right:0!important}
+.cell .exs{overflow:visible}.cell .ex{font-size:16pt}.cell .badge{color:#1f9d55;border-color:#1f9d55}
+.mk{display:none}}
 </style>
 </head>
 <body>
@@ -190,12 +202,16 @@ main>section,body>section{min-height:60vh}
 
 <section class="band soft" id="ws">
  <div class="wrap">
-  <h2 class="ptitle" style="display:none">四則運算：畫底線，標出先算的部分　姓名：＿＿＿＿＿</h2>
   <div class="noprint">
    <h2>學習單</h2>
    <p class="sub">像課本一樣一格一題，直接在先算的部分下面畫線，寫完按「對答案」。也可以印出來讓學生用筆畫。</p>
    <div class="chips" id="wmode"></div>
    <div class="tools"><div class="chips" style="margin:0"><button class="pri" id="wnew">換一張</button><button id="wcheck">對答案</button><button id="wkey">顯示答案</button><button id="wclear">清除底線</button><button id="wprint">列印</button></div><span class="score" id="wsc"></span></div>
+  </div>
+  <div class="phead">
+   <div class="ptl" id="ptitle" contenteditable="true" spellcheck="false" aria-label="學習單標題（可修改）">○○國小　○年○班　四則運算：畫底線，標出先算的部分</div>
+   <p class="noprint phint">點上面的標題，可以直接輸入學校和班級。列印時會印在 A4 紙的最上方。</p>
+   <div class="pname">姓名：<span class="pline"></span></div>
   </div>
   <div class="sheet" id="sheet"></div>
  </div>
@@ -297,6 +313,7 @@ $('#wcheck').onclick=()=>{let r=0;cells.forEach(el=>{const f=first(el._e),mk=el.
 $('#wkey').onclick=()=>{const sh=$('#sheet'),on=sh.classList.toggle('showkey');$('#wkey').textContent=on?'隱藏答案':'顯示答案';
  cells.forEach(el=>{const f=first(el._e);if(on){if(el._pick!==f)el._lines=[{i:f,k:'key'}]}else{el._lines=el._pick==null?[]:[el._user]}draw(el)})};
 $('#wclear').onclick=()=>{cells.forEach(el=>{el._pick=null;el._lines=[];el.parentNode.querySelector('.mk').textContent='';draw(el)});$('#wsc').textContent=''};
+{const pt=$('#ptitle');try{const v=localStorage.getItem('order-ws-title');if(v)pt.textContent=v}catch{}pt.addEventListener('input',()=>{try{localStorage.setItem('order-ws-title',pt.textContent)}catch{}});pt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pt.blur()}})}
 $('#wprint').onclick=()=>{try{window.print()}catch{}};
 
 /* ---------- merge (併式) ---------- */
