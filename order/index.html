@@ -109,6 +109,11 @@ main>section,body>section{min-height:60vh}
 .mstage .ex{font-size:clamp(28px,5.4vw,46px);padding-bottom:20px}
 .chain{font:800 clamp(22px,3.6vw,32px)/1.5 Nunito,"Noto Sans TC",sans-serif;margin:6px 0 0 calc(4.6em);color:var(--ink)}
 .chain .eqs{color:var(--g)}.chain .hl{color:var(--pen)}
+.chain>div{animation:fadein .5s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(-6px)}}
+.box{display:inline-block;min-width:2.8em;min-height:1.25em;border:3px solid var(--pen);border-radius:10px;vertical-align:middle;text-align:center;line-height:1.15;padding:0 .2em;color:var(--pen)}
+.box.on{border-color:var(--ok);color:var(--ok)}
+.flyn{position:fixed;z-index:9;font:800 34px Nunito,sans-serif;color:var(--ok);pointer-events:none}
 .mtip{margin:12px 0 0;font-weight:700}
 .mtip small{display:block;font-weight:400;color:var(--mute);font-size:15px}
 @media (prefers-reduced-motion:reduce){.blink,.ex .np{animation:none}}
@@ -168,7 +173,7 @@ main>section,body>section{min-height:60vh}
 <section class="band" id="merge">
  <div class="wrap">
   <div class="tools"><h2 style="margin:0">併式：把兩個算式併成一個</h2><span class="score" id="msc">答對 0 / 0</span></div>
-  <p class="sub">① 上下各點一下<b>一樣的數</b>　② 看「先算」的算式搬進「再算」裡，旁邊出現併式　③ 在併式下面畫線，標出先算的部分　④ 可以用計算機按按看</p>
+  <p class="sub">① 上下各點一下<b>一樣的數</b>　② 看「先算」的算式搬進「再算」裡，旁邊出現併式　③ 在併式下面畫線，標出先算的部分　④ 用計算機一步一步算，答案會自動填進框框</p>
   <div class="chips" id="act"></div>
   <div class="stage mstage" id="mg"></div>
   <div class="mbot">
@@ -324,8 +329,8 @@ $('#mg').addEventListener('click',ev=>{if(!M||M.stage!=='pick')return;const b=ev
   else{tip('這兩個數不一樣喔，再找找看。','找「先算」等號後面的答案，看看它在「再算」的哪裡。','bad');M.sel[1].classList.remove('sel');M.sel[2].classList.remove('sel');M.sel={}}}});
 drawable($('#mg'),e=>M&&M.stage==='ul'&&e.target.closest('.mright')?M.el:null,(el,i,line)=>{const f=first(M.fe);
  if(i==null){el._lines=[];draw(el);tip('線要畫在兩個數的下面喔，再畫一次。','','bad');return}
- if(i===f){M.stage='done';if(!M.wrong)msc[0]++;msc[1]++;el._lines=[line];draw(el);showChain()}
- else{if(!M.wrong)msc[1]++;M.wrong++;line.k='bad';el._lines=[line];draw(el);tip('不是這裡喔，再畫一次。','想一想：哪一段是剛剛從「先算」搬進來的？','bad');if(M.wrong>=2){M.stage='done';el._lines=[line,{i:f,k:'pen'}];draw(el);showChain()}}
+ if(i===f){if(!M.wrong)msc[0]++;msc[1]++;el._lines=[line];draw(el);step2()}
+ else{if(!M.wrong)msc[1]++;M.wrong++;line.k='bad';el._lines=[line];draw(el);tip('不是這裡喔，再畫一次。','想一想：哪一段是剛剛從「先算」搬進來的？','bad');if(M.wrong>=2){el._lines=[line,{i:f,k:'pen'}];draw(el);step2()}}
  $('#msc').textContent=`答對 ${msc[0]} / ${msc[1]}`});
 function trail(){const mg=$('#mg'),svg=mg.querySelector('svg.trail');if(!M||!M.el||!svg||!mg.offsetWidth)return;const S=mg.getBoundingClientRect(),g=mg.querySelector('.grp').getBoundingClientRect(),V=mg.querySelector('[data-id="v2"]').getBoundingClientRect();
  const x1=g.left+g.width/2-S.left,y1=g.bottom-S.top+2,x2=V.left+V.width/2-S.left,y2=V.top-S.top-2,my=(y1+y2)/2;
@@ -348,14 +353,26 @@ async function merge(){const m=M,mg=$('#mg'),rm=RM();
  await wait(rm?0:700);if(M!==m)return;
  if(m.need)tip('要加 ( )！','如果寫成 '+plain+'，會先算 '+part+'（'+rule(nf)+'），和原本先算的不一樣，所以要用 ( ) 把先算的部分圍起來。');
  else tip('不用加 ( )。','寫成 '+plain+' 時，本來就會先算 '+part+'（'+rule(nf)+'），和原本的順序一樣。');
- const p3=document.createElement('div');p3.style.marginTop='8px';p3.textContent='③ 在併式下面，直接畫線標出先算的部分。';$('#mtip').append(p3);
- m.stage='ul';$('#mreplay').hidden=false;calcShow(true)}
-function showChain(){const m=M,after=m.left?`<span class="hl">${m.v}</span> ${SYM[m.o2]} ${m.c}`:`${m.c} ${SYM[m.o2]} <span class="hl">${m.v}</span>`;
- $('#chain').innerHTML=`<div><span class="eqs">=</span> ${after}</div><div><span class="eqs">=</span> ${m.r}</div>`;
- tip(m.wrong>=2?'先算的是紅線這一段：剛剛搬進來的部分。':'答對了！先算的就是剛剛搬進來的部分。',m.need?'( ) 表示先算的部分。':rule({...m.fe,p:0})+'，所以不用加 ( ) 也會先算這裡。',m.wrong>=2?'bad':'ok');trail()}
+ const p3=document.createElement('div');p3.style.marginTop='8px';p3.textContent='現在：在併式下面，直接畫線標出先算的部分。';$('#mtip').append(p3);
+ m.stage='ul';$('#mreplay').hidden=false}
+const partTxt=m=>`${m.a} ${SYM[m.o1]} ${m.b}`;
+const afterTxt=(m,x)=>m.left?`${x} ${SYM[m.o2]} ${m.c}`:`${m.c} ${SYM[m.o2]} ${x}`;
+function step2(){const m=M;m.stage='c1';
+ $('#chain').innerHTML=`<div><span class="eqs">=</span> ${afterTxt(m,'<span class="box" id="b1"></span>')}</div>`;
+ tip((m.wrong>=2?'先算的是紅線這一段。':'答對了！')+'現在用計算機算畫線的部分：'+partTxt(m),'按完「=」，答案會自動放進框框裡。',m.wrong>=2?'bad':'ok');calcShow(true);trail()}
+function fly(to,val,done){const from=$('#cres').getBoundingClientRect(),T=to.getBoundingClientRect(),n=document.createElement('span');n.className='flyn';n.textContent=val;
+ n.style.left=(from.right-60)+'px';n.style.top=from.top+'px';document.body.append(n);
+ n.animate([{transform:'translate(0,0)'},{transform:`translate(${T.left+T.width/2-(from.right-40)}px,${T.top-from.top-4}px)`}],{duration:RM()?1:900,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>{n.remove();to.textContent=val;to.classList.add('on');done()})}
+function onCalc(v){const m=M;if(!m)return;
+ if(m.stage==='c1'){if(v===m.v){m.stage='fly';fly($('#b1'),m.v,()=>{if(M!==m)return;m.stage='c2';
+    $('#chain').insertAdjacentHTML('beforeend',`<div><span class="eqs">=</span> <span class="box" id="b2"></span></div>`);
+    tip('接著用計算機算：'+afterTxt(m,m.v),'按 C 清除，再輸入新的算式。','ok');trail()})}
+  else tip('再試一次：先算畫線的部分 '+partTxt(m)+'。','','bad')}
+ else if(m.stage==='c2'){if(v===m.r){m.stage='fly';fly($('#b2'),m.r,()=>{if(M!==m)return;m.stage='done';tip('完成！全部算對了，答案是 '+m.r+'。','按「下一題」繼續。','ok')})}
+  else tip('再試一次：算 '+afterTxt(m,m.v)+'。','','bad')}}
 $('#mnext').onclick=()=>mnew();
 /* calculator: follows the order rules (括號先算、先乘除後加減、由左至右) */
-const KEYS=['C','←','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','+','='];
+const KEYS=['C','←','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','=','+'];
 $('#ckeys').innerHTML=KEYS.map(k=>`<button type="button" data-k="${k}" class="${k==='C'||k==='←'?'cl':k==='='?'ceq':'+−×÷()'.includes(k)?'op':''}">${k}</button>`).join('');
 let cx='',cdone=false;
 function ceval(str){const t=str.match(/\d+|[+−×÷()]/g)||[];let i=0;
@@ -368,7 +385,7 @@ $('#ckeys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=
  if(k==='C'){cx='';cdone=false;return cshow()}
  if(cdone){cdone=false;if(/\d|\(/.test(k))cx=''}
  if(k==='←'){cx=cx.slice(0,-1);return cshow()}
- if(k==='='){try{const v=ceval(cx);cdone=true;cshow('= '+(Number.isInteger(v)?v:+v.toFixed(4)))}catch(err){cshow(err===1?'不能除以 0':'算式不完整')}return}
+ if(k==='='){try{const v=ceval(cx);cdone=true;cshow('= '+(Number.isInteger(v)?v:+v.toFixed(4)));onCalc(v)}catch(err){cshow(err===1?'不能除以 0':'算式不完整')}return}
  if('+−×÷'.includes(k)&&/[+−×÷]$/.test(cx))cx=cx.slice(0,-1);
  cx+=k;cshow()};
 function calcShow(on){$('#calc').hidden=!on;cx='';cdone=false;cshow()}
