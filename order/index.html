@@ -31,7 +31,7 @@ h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 6px;font-weight:90
 .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .rc h3{margin:0 0 8px;font-size:clamp(26px,2.8vw,32px);font-weight:900;line-height:1.15;display:flex;gap:10px;align-items:center;color:var(--rc)}
 .rc h3 .badge{width:38px;height:38px;font-size:20px;background:var(--rc)}
-.rc:nth-child(1){--rc:light-dark(#d9480f,#ff8a4c)}.rc:nth-child(2){--rc:light-dark(#1d5fc4,#7fb0ff)}.rc:nth-child(3){--rc:light-dark(#18864a,#4fd38b)}
+.rc.lr{--rc:light-dark(#18864a,#4fd38b)}.rc.pa{--rc:light-dark(#d9480f,#ff8a4c)}.rc.md{--rc:light-dark(#1d5fc4,#7fb0ff)}
 .rc p{margin:0 0 10px;color:var(--mute);font-size:15px}
 .badge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;font:800 16px Nunito,sans-serif;flex:none}
 .ex{position:relative;display:inline-flex;align-items:baseline;flex-wrap:nowrap;font:800 clamp(24px,3.4vw,32px)/1 Nunito,"Noto Sans TC",sans-serif;padding:6px 2px 16px;white-space:nowrap;letter-spacing:.01em}
@@ -45,7 +45,7 @@ h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 6px;font-weight:90
 .ex>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .ex .o{padding:0 .22em}
 .big .ex{font-size:clamp(36px,7vw,60px);padding-bottom:24px}
-.prac{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.prac{max-width:none}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .qbox{display:grid;place-items:center;min-height:170px;background:var(--soft);border-radius:12px;margin:10px 0;overflow-x:auto;padding:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
@@ -112,6 +112,19 @@ main>section,body>section{min-height:60vh}
 .mtip{margin:12px 0 0;font-weight:700}
 .mtip small{display:block;font-weight:400;color:var(--mute);font-size:15px}
 @media (prefers-reduced-motion:reduce){.blink,.ex .np{animation:none}}
+.mbot{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:16px}
+.mbot .mtip{margin-top:0}
+.calc{background:light-dark(#1f2a30,#0b1114);border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.cdisp{background:light-dark(#e7f3ea,#16231b);border-radius:10px;padding:8px 12px;text-align:right;margin-bottom:12px;min-height:84px}
+.cexp{font:700 18px Nunito,sans-serif;color:var(--mute);min-height:1.4em;overflow-wrap:anywhere}
+.cres{font:800 34px/1.1 Nunito,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.ckeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ckeys button{font:800 22px Nunito,sans-serif;min-height:52px;padding:0;border:0;border-radius:12px;background:light-dark(#f4f6f7,#26323a);color:var(--ink)}
+.ckeys button.op{background:light-dark(#d9efe1,#1f3a2a);color:var(--g)}
+.ckeys button.ceq{background:var(--g);color:#fff;grid-column:span 2}
+.ckeys button.cl{background:light-dark(#fde2e2,#3a1f1f);color:var(--bad)}
+.ckeys button:active{transform:scale(.96)}
+@media(max-width:900px){.mbot{grid-template-columns:minmax(0,1fr)}.calc{max-width:380px}}
 @media(max-width:900px){.rules{grid-template-columns:minmax(0,1fr)}.prac{grid-template-columns:minmax(0,1fr)}.sheet{grid-template-columns:repeat(2,minmax(0,1fr))}.cell:nth-child(3n){border-right:1px dotted var(--ghost)}.cell:nth-child(2n){border-right:0}}
 @media(max-width:560px){.sheet{grid-template-columns:minmax(0,1fr)}.cell{border-right:0!important}}
 @media print{header,.noprint,#rules,#practice,#merge{display:none!important}#ws{display:block!important}body{background:#fff;color:#000}.band{padding:0}.sheet{grid-template-columns:repeat(3,1fr)}.cell{break-inside:avoid;border-color:#999}.cell:nth-child(3n){border-right:0}.cell:nth-child(2n){border-right:1px dotted #999}.cell:nth-child(3n){border-right:0}.ex button.o{border:0;background:none}.ptitle{display:block!important}}
@@ -129,11 +142,11 @@ main>section,body>section{min-height:60vh}
 <section class="band" id="rules">
  <div class="wrap">
   <h2>三個規則</h2>
-  <p class="sub">看算式時依序問自己：有括號嗎？有乘除和加減混在一起嗎？都沒有，就由左至右。</p>
+  <p class="sub">只有加減或只有乘除，就由左至右；有括號，括號先算；加減乘除混在一起，先乘除後加減。</p>
   <div class="rules">
-   <div class="rc"><h3><span class="badge">1</span>括號先算</h3><p>有括號，先算括號裡面。</p><div data-demo="30,18,7,-,+,2"></div><div data-demo="960,12,4,÷,×,2"></div></div>
-   <div class="rc"><h3><span class="badge">2</span>先乘除，後加減</h3><p>加減和乘除混在一起，先算乘、除。</p><div data-demo="20,3,5,+,×,0"></div><div data-demo="100,2,42,-,×,0"></div></div>
-   <div class="rc"><h3><span class="badge">3</span>由左至右</h3><p>只有加減，或只有乘除，從左邊開始算。</p><div data-demo="30,18,7,-,+,0"></div><div data-demo="480,24,2,÷,÷,0"></div></div>
+   <div class="rc lr"><h3><span class="badge">1</span>由左至右</h3><p>只有加減，或只有乘除，從左邊開始算。</p><div data-demo="30,18,7,-,+,0"></div><div data-demo="480,24,2,÷,÷,0"></div></div>
+   <div class="rc pa"><h3><span class="badge">2</span>括號先算</h3><p>有括號，先算括號裡面。</p><div data-demo="30,18,7,-,+,2"></div><div data-demo="960,12,4,÷,×,2"></div></div>
+   <div class="rc md"><h3><span class="badge">3</span>先乘除，後加減</h3><p>加減和乘除混在一起，先算乘、除。</p><div data-demo="20,3,5,+,×,0"></div><div data-demo="100,2,42,-,×,0"></div></div>
   </div>
  </div>
 </section>
@@ -144,14 +157,9 @@ main>section,body>section{min-height:60vh}
   <div class="chips" id="cat"></div>
   <div class="prac">
    <div class="panel">
-    <p style="margin:0;font-weight:700">① 在先算的部分下面，直接畫一條線</p>
-    <div class="qbox big" id="qb"></div>
+    <div class="qbox big" id="qb" style="margin-top:0"></div>
     <div class="fb" id="fb"></div>
     <div class="chips" style="margin:0"><button class="pri" id="next">下一題</button></div>
-   </div>
-   <div class="panel">
-    <p style="margin:0 0 12px;font-weight:700">② 算算看</p>
-    <div class="steps" id="steps"><p class="muted" style="margin:0">先在左邊畫對底線，這裡就會出現計算步驟。</p></div>
    </div>
   </div>
  </div>
@@ -160,11 +168,17 @@ main>section,body>section{min-height:60vh}
 <section class="band" id="merge">
  <div class="wrap">
   <div class="tools"><h2 style="margin:0">併式：把兩個算式併成一個</h2><span class="score" id="msc">答對 0 / 0</span></div>
-  <p class="sub">① 上下各點一下<b>一樣的數</b>　② 看「先算」的算式搬進「再算」裡，旁邊出現併式　③ 在併式下面畫線，標出先算的部分（不用算答案）</p>
+  <p class="sub">① 上下各點一下<b>一樣的數</b>　② 看「先算」的算式搬進「再算」裡，旁邊出現併式　③ 在併式下面畫線，標出先算的部分　④ 可以用計算機按按看</p>
   <div class="chips" id="act"></div>
   <div class="stage mstage" id="mg"></div>
-  <div class="mtip" id="mtip"></div>
-  <div class="chips" style="margin-top:14px"><button class="pri" id="mnext">下一題</button><button id="mreplay" hidden>再看一次搬移</button></div>
+  <div class="mbot">
+   <div><div class="mtip" id="mtip"></div>
+   <div class="chips" style="margin-top:14px"><button class="pri" id="mnext">下一題</button><button id="mreplay" hidden>再看一次搬移</button></div></div>
+   <div class="calc" id="calc" hidden>
+    <div class="cdisp"><div class="cexp" id="cexp"></div><div class="cres num" id="cres">0</div></div>
+    <div class="ckeys" id="ckeys"></div>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -247,30 +261,22 @@ function drawable(host,getEl,done){let cur=null;
 document.querySelectorAll('[data-demo]').forEach(h=>{const[a,b,c,o1,o2,p]=h.dataset.demo.split(',');const e={n:[+a,+b,+c],o:[o1,o2],p:+p};const el=mount(h,e);el._lines=[{i:first(e),k:'pen'}];h.insertAdjacentHTML('beforeend',`<span class="muted" style="font:800 20px Nunito,sans-serif;margin-left:6px">= ${calc(e).r}</span>`)});
 
 /* ---------- practice ---------- */
-const CATS={mix:'混合',pa:'括號先算',md:'先乘除後加減',lr:'由左至右'};let cat='mix',P,sc=[0,0];
-$('#cat').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${k==='mix'}">${v}</button>`).join('');
+const CATS={lr:'由左至右',pa:'括號先算',md:'先乘除後加減',mix:'混合'};let cat='lr',P,sc=[0,0];
+$('#cat').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${k==='lr'}">${v}</button>`).join('');
 $('#cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;$('#cat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));next()};
 function next(){const e=gen(cat);P={e,c:calc(e),wrong:0,done:false};$('#qb').innerHTML='';P.el=mount($('#qb'),e);$('#fb').className='fb';$('#fb').textContent='';
- $('#steps').innerHTML='<p class="muted" style="margin:0">先在左邊畫對底線，這裡就會出現計算步驟。</p>';draw(P.el)}
+ draw(P.el)}
 drawable($('#qb'),()=>P&&!P.done?P.el:null,(el,i,line)=>{const fb=$('#fb'),R=rule(P.e);
  if(i==null){el._lines=[];draw(el);fb.className='fb bad';fb.innerHTML='線要畫在兩個數的下面喔，再畫一次。<small>從第一個數畫到第二個數。</small>';return}
- if(i===P.c.f){P.done=true;if(P.wrong===0)sc[0]++;sc[1]++;el._lines=[line];fb.className='fb ok';fb.innerHTML=`答對了！<span class="rtag">${R}</span><small>${WHY[R]}</small>`;showSteps()}
+ if(i===P.c.f){P.done=true;if(P.wrong===0)sc[0]++;sc[1]++;el._lines=[line];fb.className='fb ok';fb.innerHTML=`答對了！<span class="rtag">${R}</span><small>${WHY[R]}</small>`;0}
  else{P.wrong++;if(P.wrong===1)sc[1]++;line.k='bad';el._lines=[line];fb.className='fb bad';
   fb.innerHTML=P.wrong<2?'不是這裡喔，再畫一次。<small>有括號嗎？有乘除和加減混在一起嗎？都沒有就由左至右。</small>':`應該先算紅線這一段。<span class="rtag">${R}</span><small>${WHY[R]}</small>`;
-  if(P.wrong>=2){P.done=true;el._lines=[line,{i:P.c.f,k:'pen'}];showSteps()}}
+  if(P.wrong>=2){P.done=true;el._lines=[line,{i:P.c.f,k:'pen'}];0}}
  $('#sc').textContent=`答對 ${sc[0]} / ${sc[1]}`;draw(el)});
-function showSteps(){const[a,b,c]=P.e.n,[o1,o2]=P.e.o,f=P.c.f;const s1=f===0?`${a} ${SYM[o1]} ${b}`:`${b} ${SYM[o2]} ${c}`;
- const st=$('#steps');st.innerHTML=`<div class="sl"><b>先算</b><span>${s1} =</span><input id="i1" inputmode="numeric" autocomplete="off" aria-label="第一步答案"></div><div id="s2"></div><div class="fb" id="fb2"></div>`;
- const i1=$('#i1');i1.onkeydown=e=>{if(e.key==='Enter')chk1()};i1.onchange=chk1;
- function chk1(){const ok=+i1.value===P.c.v1&&i1.value.trim()!=='';i1.className=ok?'ok':'bad';if(!ok){$('#fb2').className='fb bad';$('#fb2').textContent=i1.value.trim()?'再算一次第一步。':'';return}
-  $('#fb2').textContent='';if($('#i2'))return;const s2=f===0?`${P.c.v1} ${SYM[o2]} ${c}`:`${a} ${SYM[o1]} ${P.c.v1}`;
-  $('#s2').innerHTML=`<div class="sl"><b>再算</b><span>${s2} =</span><input id="i2" inputmode="numeric" autocomplete="off" aria-label="最後答案"></div>`;
-  const i2=$('#i2');i2.focus({preventScroll:true});const c2=()=>{const ok2=+i2.value===P.c.r&&i2.value.trim()!=='';i2.className=ok2?'ok':'bad';const f2=$('#fb2');f2.className='fb '+(ok2?'ok':'bad');f2.textContent=ok2?`完成！答案是 ${P.c.r}`:'再算一次第二步。'};
-  i2.onkeydown=e=>{if(e.key==='Enter')c2()};i2.onchange=c2}}
 $('#next').onclick=next;
 
 /* ---------- worksheet ---------- */
-const WM={mix:'混合 12 題',pair:'成對比較（有無括號）',pa:'括號先算',md:'先乘除後加減',lr:'由左至右'};let wm='mix',cells=[];
+const WM={lr:'由左至右',pa:'括號先算',md:'先乘除後加減',pair:'成對比較（有無括號）',mix:'混合 12 題'};let wm='mix',cells=[];
 $('#wmode').innerHTML=Object.entries(WM).map(([k,v])=>`<button class="chip" data-m="${k}" aria-pressed="${k==='mix'}">${v}</button>`).join('');
 $('#wmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;wm=b.dataset.m;$('#wmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));wnew()};
 function wnew(){const sh=$('#sheet');sh.innerHTML='';sh.classList.remove('showkey');$('#wkey').textContent='顯示答案';$('#wsc').textContent='';cells=[];
@@ -302,7 +308,7 @@ function genMerge(a){for(let k=0;k<5000;k++){const[o1,o2]=opsFor(a),left=Math.ra
   return{a:x,b:y,o1,v,c,o2,left,r,need,fe}}return genMerge('a1')}
 const tk=(v,cls='',btn=false,id='')=>btn?`<button class="tk ${cls}" type="button" data-id="${id}">${v}</button>`:`<span class="tk ${cls}" ${id?`data-id="${id}"`:''}>${v}</span>`;
 const rest=(m,btn,id)=>m.left?tk(m.v,'',btn,id)+tk(SYM[m.o2])+tk(m.c,'',btn,btn?'c':''):tk(m.c,'',btn,btn?'c':'')+tk(SYM[m.o2])+tk(m.v,'',btn,id);
-function mnew(keep){const m=keep?{...keep}:genMerge(act);M=m;m.stage='pick';m.sel={};m.wrong=0;m.el=null;
+function mnew(keep){calcShow(false);const m=keep?{...keep}:genMerge(act);M=m;m.stage='pick';m.sel={};m.wrong=0;m.el=null;
  $('#mg').innerHTML=`<svg class="trail" aria-hidden="true"></svg><div class="mgrid"><div class="mleft">
   <div class="mrow"><span class="lab">先算</span><span class="eq" id="e1"><span class="grp" style="display:inline-flex;align-items:center">${tk(m.a,'r1',true,'a')+tk(SYM[m.o1],'r1')+tk(m.b,'r1',true,'b')}</span>${tk('=')}${tk(m.v,'',true,'v1')}</span></div>
   <div class="mrow"><span class="lab">再算</span><span class="eq" id="e2">${rest(m,true,'v2')}${tk('=')}${tk(m.r,'',true,'r')}</span></div></div>
@@ -343,11 +349,29 @@ async function merge(){const m=M,mg=$('#mg'),rm=RM();
  if(m.need)tip('要加 ( )！','如果寫成 '+plain+'，會先算 '+part+'（'+rule(nf)+'），和原本先算的不一樣，所以要用 ( ) 把先算的部分圍起來。');
  else tip('不用加 ( )。','寫成 '+plain+' 時，本來就會先算 '+part+'（'+rule(nf)+'），和原本的順序一樣。');
  const p3=document.createElement('div');p3.style.marginTop='8px';p3.textContent='③ 在併式下面，直接畫線標出先算的部分。';$('#mtip').append(p3);
- m.stage='ul';$('#mreplay').hidden=false}
+ m.stage='ul';$('#mreplay').hidden=false;calcShow(true)}
 function showChain(){const m=M,after=m.left?`<span class="hl">${m.v}</span> ${SYM[m.o2]} ${m.c}`:`${m.c} ${SYM[m.o2]} <span class="hl">${m.v}</span>`;
  $('#chain').innerHTML=`<div><span class="eqs">=</span> ${after}</div><div><span class="eqs">=</span> ${m.r}</div>`;
  tip(m.wrong>=2?'先算的是紅線這一段：剛剛搬進來的部分。':'答對了！先算的就是剛剛搬進來的部分。',m.need?'( ) 表示先算的部分。':rule({...m.fe,p:0})+'，所以不用加 ( ) 也會先算這裡。',m.wrong>=2?'bad':'ok');trail()}
 $('#mnext').onclick=()=>mnew();
+/* calculator: follows the order rules (括號先算、先乘除後加減、由左至右) */
+const KEYS=['C','←','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','+','='];
+$('#ckeys').innerHTML=KEYS.map(k=>`<button type="button" data-k="${k}" class="${k==='C'||k==='←'?'cl':k==='='?'ceq':'+−×÷()'.includes(k)?'op':''}">${k}</button>`).join('');
+let cx='',cdone=false;
+function ceval(str){const t=str.match(/\d+|[+−×÷()]/g)||[];let i=0;
+ const num=()=>{const x=t[i++];if(x==='('){const v=expr();if(t[i++]!==')')throw 0;return v}if(/^\d+$/.test(x||''))return+x;throw 0};
+ const term=()=>{let v=num();while(t[i]==='×'||t[i]==='÷'){const o=t[i++],w=num();if(o==='÷'&&w===0)throw 1;v=o==='×'?v*w:v/w}return v};
+ const expr=()=>{let v=term();while(t[i]==='+'||t[i]==='−'){const o=t[i++],w=term();v=o==='+'?v+w:v-w}return v};
+ const v=expr();if(i!==t.length)throw 0;return v}
+function cshow(res){$('#cexp').textContent=cx.replace(/([+−×÷])/g,' $1 ');$('#cres').textContent=res??(cx.match(/\d+$/)?.[0]||'0')}
+$('#ckeys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(k==='C'){cx='';cdone=false;return cshow()}
+ if(cdone){cdone=false;if(/\d|\(/.test(k))cx=''}
+ if(k==='←'){cx=cx.slice(0,-1);return cshow()}
+ if(k==='='){try{const v=ceval(cx);cdone=true;cshow('= '+(Number.isInteger(v)?v:+v.toFixed(4)))}catch(err){cshow(err===1?'不能除以 0':'算式不完整')}return}
+ if('+−×÷'.includes(k)&&/[+−×÷]$/.test(cx))cx=cx.slice(0,-1);
+ cx+=k;cshow()};
+function calcShow(on){$('#calc').hidden=!on;cx='';cdone=false;cshow()}
 $('#mreplay').onclick=()=>mnew(M);
 
 /* ---------- tabs ---------- */
