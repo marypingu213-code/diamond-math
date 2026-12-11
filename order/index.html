@@ -87,6 +87,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offs
 .tabs a[aria-current=true]{background:var(--bg);color:var(--ink)}
 main>section,body>section{min-height:60vh}
 #qb,.wrow,.mright{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#qb .ex,.wrow .ex,.mright .ex,.mright .ex *{touch-action:none}
 #qb{cursor:crosshair}.wrow .ex,.mright .ex{cursor:crosshair}
 .wrow{padding:2px 0}
 .mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:center}
@@ -284,7 +285,7 @@ function drawable(host,getEl,done){let cur=null;
   if(b-a<18){el._lines=prev;draw(el);return}
   let best=null,bs=0;[0,1].forEach(i=>{const[s,t]=segX(el,i),inter=Math.max(0,Math.min(b,t)-Math.max(a,s)),uni=Math.max(b,t)-Math.min(a,s),sc=inter/uni;if(sc>bs){bs=sc;best=i}});
   done(el,bs>=.45?best:null,{k:'pen',pts,w:W.width})};
- host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end)}
+ host.addEventListener('pointerup',end);host.addEventListener('pointercancel',()=>{if(!cur)return;cur.el._lines=cur.prev;draw(cur.el);cur=null})}
 
 /* ---------- rule demos ---------- */
 document.querySelectorAll('[data-demo]').forEach(h=>{const[a,b,c,o1,o2,p]=h.dataset.demo.split(',');const e={n:[+a,+b,+c],o:[o1,o2],p:+p};const el=mount(h,e);el._lines=[{i:first(e),k:'pen'}];h.insertAdjacentHTML('beforeend',`<span class="muted" style="font:800 20px Nunito,sans-serif;margin-left:6px">= ${calc(e).r}</span>`)});
