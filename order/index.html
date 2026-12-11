@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>四則運算先算哪裡</title>
-<meta name="claude:search" content="四年級整數四則兩步驟計算的互動練習：學生用手指或滑鼠直接在要先算的兩個數下面畫線，判斷由左至右、括號先算、先乘除後加減三個規則。附逐題練習、計算步驟、併式（上下點選相同的數後，以動畫把先算的算式搬進右側併式並自動加括號，可前後對照），以及可對答案、可列印的學習單。">
+<meta name="claude:search" content="四年級整數四則兩步驟計算的互動練習：學生用手指或滑鼠直接在要先算的兩個數下面畫線，判斷由左至右、括號先算、先乘除後加減三個規則。附逐題練習、計算步驟、併式（上下點選相同的數後，以動畫把先算的算式搬進右側併式並自動加括號，可前後對照），以及可換題、可列印的學習單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -211,9 +211,9 @@ main>section,body>section{min-height:60vh}
  <div class="wrap">
   <div class="noprint">
    <h2>學習單</h2>
-   <p class="sub">像課本一樣一格一題，直接在先算的部分下面畫線，寫完按「對答案」。也可以印出來讓學生用筆畫。</p>
+   <p class="sub">像課本一樣一格一題，可以直接在先算的部分下面畫線，也可以印出來讓學生用筆畫。按「換一張」換新題目。</p>
    <div class="chips" id="wmode"></div>
-   <div class="tools"><div class="chips" style="margin:0"><button class="pri" id="wnew">換一張</button><button id="wcheck">對答案</button><button id="wkey">顯示答案</button><button id="wclear">清除底線</button><button id="wprint">列印</button></div><span class="score" id="wsc"></span></div>
+   <div class="tools"><div class="chips" style="margin:0"><button class="pri" id="wnew">換一張</button><button id="wprint">列印</button></div><span class="score" id="wsc"></span></div>
   </div>
   <div class="phead">
    <div class="ptl" id="ptitle" contenteditable="true" spellcheck="false" aria-label="學習單標題（可修改）">○○國小　○年○班　四則運算：畫底線，標出先算的部分</div>
@@ -308,18 +308,13 @@ $('#next').onclick=next;
 const WM={lr:'由左至右',pa:'括號先算',md:'先乘除後加減',pair:'成對比較（有無括號）',mix:'混合 12 題'};let wm='mix',cells=[];
 $('#wmode').innerHTML=Object.entries(WM).map(([k,v])=>`<button class="chip" data-m="${k}" aria-pressed="${k==='mix'}">${v}</button>`).join('');
 $('#wmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;wm=b.dataset.m;$('#wmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));wnew()};
-function wnew(){const sh=$('#sheet');sh.innerHTML='';sh.classList.remove('showkey');$('#wkey').textContent='顯示答案';$('#wsc').textContent='';cells=[];
+function wnew(){const sh=$('#sheet');sh.innerHTML='';cells=[];
  const groups=wm==='pair'?Array.from({length:6},genPair):Array.from({length:12},()=>[gen(wm)]);
  groups.forEach((g,gi)=>{const c=document.createElement('div');c.className='cell';c.innerHTML=`<span class="badge">${gi+1}</span><div class="exs"></div>`;sh.append(c);
   g.forEach(e=>{const row=document.createElement('div');row.className='wrow';c.querySelector('.exs').append(row);const el=mount(row,e);el._pick=null;row.insertAdjacentHTML('beforeend',`<span class="kv">= ${calc(e).r}</span><span class="mk"></span>`);cells.push(el)})});
  redraw()}
 drawable($('#sheet'),e=>{const r=e.target.closest('.wrow');return r?r.querySelector('.ex'):null},(el,i,line)=>{el._pick=i;el._user=line;el._lines=i==null?[]:[line];el.parentNode.querySelector('.mk').textContent='';draw(el)});
-$('#wcheck').onclick=()=>{let r=0;cells.forEach(el=>{const f=first(el._e),mk=el.parentNode.querySelector('.mk');
-  if(el._pick===f){r++;mk.className='mk ok';mk.textContent='✓'}else{mk.className='mk bad';mk.textContent=el._pick==null?'✗ 沒畫':'✗';el._lines=(el._pick==null?[]:[{...el._user,k:'bad'}]).concat([{i:f,k:'key'}])}draw(el)});
- $('#wsc').textContent=`答對 ${r} / ${cells.length}`};
-$('#wkey').onclick=()=>{const sh=$('#sheet'),on=sh.classList.toggle('showkey');$('#wkey').textContent=on?'隱藏答案':'顯示答案';
- cells.forEach(el=>{const f=first(el._e);if(on){if(el._pick!==f)el._lines=[{i:f,k:'key'}]}else{el._lines=el._pick==null?[]:[el._user]}draw(el)})};
-$('#wclear').onclick=()=>{cells.forEach(el=>{el._pick=null;el._lines=[];el.parentNode.querySelector('.mk').textContent='';draw(el)});$('#wsc').textContent=''};
+$('#wnew').onclick=wnew;
 {const pt=$('#ptitle');try{const v=localStorage.getItem('order-ws-title');if(v)pt.textContent=v}catch{}pt.addEventListener('input',()=>{try{localStorage.setItem('order-ws-title',pt.textContent)}catch{}});pt.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pt.blur()}})}
 $('#wprint').onclick=()=>{try{window.print()}catch{}};
 
