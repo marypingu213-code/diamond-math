@@ -178,31 +178,29 @@ aside.calc{position:sticky;top:max(16px,env(safe-area-inset-top,0px));}
   .dot{width:1.9rem;height:1.9rem}
 }
 .fit{transform-origin:top left;display:flow-root}
-/* 整頁計算器 */
+/* 整頁計算器：上面選「周長／面積」，再選形狀、已知半徑或直徑 */
 .app.solo{grid-template-columns:minmax(0,1fr)}
 .app.solo aside.calc{display:none}
-.pc-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
-.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px;background:var(--paper)}
-.seg button{border:0;background:transparent;border-radius:9px;padding:6px 14px;font-weight:700;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.pc-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;max-width:1100px;margin:0 auto}
+@media (max-width:760px){.pc-wrap{grid-template-columns:minmax(0,1fr)}}
+.pc-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pc-q{font-weight:700;color:var(--muted);font-size:.9rem;margin-bottom:-4px}
+.pc-btns{display:grid;gap:8px}
+.pc-btns.n2{grid-template-columns:1fr 1fr}.pc-btns.n3{grid-template-columns:1fr 1fr 1fr}
+.pc-btns button{border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 6px;font-weight:700;font-size:1.05rem;color:var(--ink)}
+.pc-btns button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.pc-btns.big button{font-size:1.4rem;padding:12px 6px}
+.pc-btns.big button[data-v="C"][aria-pressed="true"]{border-color:var(--c);background:var(--c-soft);color:var(--c)}
+.pc-btns.big button[data-v="A"][aria-pressed="true"]{border-color:var(--a);background:var(--a-soft);color:var(--a)}
 .pc-in{display:flex;gap:8px;align-items:center}
-.pc-in input{width:7em;font-size:1.3rem;font-weight:600}
-.pc-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:860px){.pc-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pc-fig{grid-column:1 / -1}}
-@media (max-width:560px){.pc-grid{grid-template-columns:minmax(0,1fr)}}
-.pc-fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
-.res-card{border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
-.res-card.per{border-color:var(--c)}.res-card.area{border-color:var(--a)}
-.res-card h3{margin:0;font-size:1.1rem;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.res-card.per h3{color:var(--c)}.res-card.area h3{color:var(--a)}
-.res-card h3 small{font-size:.8rem;color:var(--ink);font-weight:500}
-.res-big{font-size:2rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.res-big .u{font-family:var(--font);font-size:1rem;color:var(--muted);margin-left:6px}
-.pc-steps{margin:6px 0 0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
-.pc-steps .t{display:block;color:var(--muted);font-size:.82rem}
-.pc-steps .e{font-family:var(--num);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.pc-steps .x{display:block;font-family:var(--num);font-size:.78rem;color:var(--muted)}
-#pc-tip{margin-top:14px}
+.pc-in label{font-weight:700;white-space:nowrap}
+.pc-in input{flex:1;min-width:0;font-size:1.5rem;font-weight:600}
+.pc-res{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.pc-res .nm{font-size:.85rem;color:var(--muted)}
+.pc-res .eq{font-family:var(--num);font-size:1rem;overflow-wrap:anywhere}
+.pc-res .big{font-family:var(--num);font-size:2.4rem;font-weight:600;line-height:1.2;color:var(--accent);overflow-wrap:anywhere}
+.pc-res .big .u{font-family:var(--font);font-size:1.1rem;color:var(--muted);margin-left:6px}
+.pc-fig svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
 @media (min-width:700px) and (min-height:480px){#pc-panel{height:100%;overflow:hidden}}
 .calc h2{margin:0 0 4px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
 .calc .pi{font-family:var(--num);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 8px;font-size:.95rem}
@@ -376,27 +374,24 @@ textarea.field{width:100%;min-height:70px;font-family:var(--num);font-size:.8rem
       <!-- 圓周率計算器（整頁）：整圓、1/2 圓、1/4 圓 -->
       <section id="view-calc" hidden>
         <div class="panel" id="pc-panel" data-grow="1.5"><div class="fit">
-          <div class="pc-controls">
-            <div class="seg" role="group" aria-label="形狀" id="pc-shape">
-              <button data-v="1" aria-pressed="true">整圓</button>
-              <button data-v="2" aria-pressed="false">1/2 圓</button>
-              <button data-v="4" aria-pressed="false">1/4 圓</button>
+          <div class="pc-wrap">
+            <div class="pc-left">
+              <div class="pc-q">1. 要算什麼？</div>
+              <div class="pc-btns n2 big" id="pc-what"><button data-v="C" aria-pressed="true">周長</button><button data-v="A" aria-pressed="false">面積</button></div>
+              <div class="pc-q">2. 什麼形狀？</div>
+              <div class="pc-btns n3" id="pc-shape"><button data-v="1" aria-pressed="true">整圓</button><button data-v="2" aria-pressed="false">1/2 圓</button><button data-v="4" aria-pressed="false">1/4 圓</button></div>
+              <div class="pc-q">3. 題目給的是？</div>
+              <div class="pc-btns n2" id="pc-know"><button data-v="r" aria-pressed="true">半徑</button><button data-v="d" aria-pressed="false">直徑</button></div>
+              <div class="pc-in"><label for="pc-val" id="pc-val-l">半徑</label><input id="pc-val" class="field num" inputmode="decimal" value="5"><select id="pc-unit" class="field" aria-label="單位"><option>公分</option><option>公尺</option></select></div>
+              <div class="pc-res" aria-live="polite">
+                <div class="nm" id="pc-nm"></div>
+                <div class="eq" id="pc-pre"></div>
+                <div class="eq" id="pc-eq"></div>
+                <div class="big" id="pc-out"></div>
+              </div>
             </div>
-            <div class="seg" role="group" aria-label="已知" id="pc-know">
-              <button data-v="r" aria-pressed="true">已知半徑</button>
-              <button data-v="d" aria-pressed="false">已知直徑</button>
-            </div>
-            <div class="pc-in">
-              <input id="pc-val" class="field num" inputmode="decimal" value="10" aria-label="輸入半徑或直徑">
-              <select id="pc-unit" class="field" aria-label="單位"><option>公分</option><option>公尺</option></select>
-            </div>
-          </div>
-          <div class="pc-grid">
             <div class="pc-fig" id="pc-fig"></div>
-            <div class="res-card per"><h3>周長<small id="pc-per-f"></small></h3><div class="res-big num" id="pc-per"></div><ol class="pc-steps" id="pc-per-s"></ol></div>
-            <div class="res-card area"><h3>面積<small id="pc-area-f"></small></h3><div class="res-big num" id="pc-area"></div><ol class="pc-steps" id="pc-area-s"></ol></div>
           </div>
-          <div class="callout" id="pc-tip"></div>
         </div></div>
       </section>
     </main>
@@ -1013,66 +1008,61 @@ if (FIT.addEventListener) FIT.addEventListener('change', refit);
 document.addEventListener('toggle', refit, true);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 
-/* ---------- 整頁圓周率計算器：整圓、1/2 圓、1/4 圓 ---------- */
-let pcShape = 1, pcKnow = 'r';
-function pcFigure(n, r, d, u){
-  const L = (x, y, t, c, a) => `<text x="${x}" y="${y}" text-anchor="${a || 'middle'}" font-size="13" font-weight="700" fill="var(${c})">${t}</text>`;
+/* ---------- 整頁圓周率計算器：周長／面積 × 整圓、1/2 圓、1/4 圓 ---------- */
+let pcWhat = 'C', pcShape = 1, pcKnow = 'r';
+function pcFigure(n, what, r, d){
+  const per = what === 'C';
+  const fill = per ? 'var(--bg)' : 'var(--a-soft)';
+  const arcW = per ? 6 : 2, arcC = per ? 'var(--c)' : 'var(--muted)';
+  const T = (x, y, t, c, a) => `<text x="${x}" y="${y}" text-anchor="${a || 'middle'}" font-size="14" font-weight="700" fill="var(${c})">${t}</text>`;
+  const rl = isNaN(r) ? '半徑' : '半徑 ' + f(r), dl = isNaN(d) ? '直徑' : '直徑 ' + f(d);
+  const mid = per ? '' : T(120, n === 1 ? 160 : n === 2 ? 118 : 162, '面積', '--a');
   if (n === 1) return `<svg viewBox="0 0 240 240" role="img" aria-label="整圓">
-    <circle cx="120" cy="120" r="90" fill="var(--a-soft)" stroke="var(--c)" stroke-width="5"/>
-    <line x1="120" y1="120" x2="210" y2="120" stroke="var(--r)" stroke-width="4"/><circle cx="120" cy="120" r="3.5" fill="var(--ink)"/>
-    ${L(165, 112, '半徑 ' + f(r), '--r')}${L(120, 160, '面積', '--a')}${L(120, 236, '周長：外圍一圈', '--c')}</svg>`;
-  if (n === 2) return `<svg viewBox="0 0 240 200" role="img" aria-label="半圓">
-    <path d="M30 150 A90 90 0 0 1 210 150 Z" fill="var(--a-soft)"/>
-    <path d="M30 150 A90 90 0 0 1 210 150" fill="none" stroke="var(--c)" stroke-width="5"/>
-    <line x1="30" y1="150" x2="210" y2="150" stroke="var(--d)" stroke-width="5"/><circle cx="120" cy="150" r="3.5" fill="var(--ink)"/>
-    ${L(120, 172, '直徑 ' + f(d), '--d')}${L(120, 115, '面積', '--a')}${L(120, 48, '弧：圓周長 ÷ 2', '--c')}</svg>`;
+    <circle cx="120" cy="120" r="95" fill="${fill}" stroke="${arcC}" stroke-width="${arcW}"/>
+    <line x1="120" y1="120" x2="215" y2="120" stroke="var(--r)" stroke-width="4"/><circle cx="120" cy="120" r="3.5" fill="var(--ink)"/>
+    ${T(166, 111, rl, '--r')}${mid}</svg>`;
+  if (n === 2) return `<svg viewBox="0 0 240 190" role="img" aria-label="半圓">
+    <path d="M25 150 A95 95 0 0 1 215 150 Z" fill="${fill}"/>
+    <path d="M25 150 A95 95 0 0 1 215 150" fill="none" stroke="${arcC}" stroke-width="${arcW}"/>
+    <line x1="25" y1="150" x2="215" y2="150" stroke="var(--d)" stroke-width="${per ? 6 : 3}"/><circle cx="120" cy="150" r="3.5" fill="var(--ink)"/>
+    ${T(120, 175, dl, '--d')}${mid}</svg>`;
   return `<svg viewBox="0 0 240 230" role="img" aria-label="四分之一圓">
-    <path d="M50 200 L210 200 A160 160 0 0 0 50 40 Z" fill="var(--a-soft)"/>
-    <path d="M210 200 A160 160 0 0 0 50 40" fill="none" stroke="var(--c)" stroke-width="5"/>
-    <line x1="50" y1="200" x2="210" y2="200" stroke="var(--r)" stroke-width="5"/><line x1="50" y1="200" x2="50" y2="40" stroke="var(--r)" stroke-width="5"/>
-    <circle cx="50" cy="200" r="3.5" fill="var(--ink)"/>
-    ${L(130, 220, '半徑 ' + f(r), '--r')}${L(44, 125, '半徑 ' + f(r), '--r', 'end')}${L(100, 160, '面積', '--a')}${L(236, 26, '弧：圓周長 ÷ 4', '--c', 'end')}</svg>`;
+    <path d="M55 195 L215 195 A160 160 0 0 0 55 35 Z" fill="${fill}"/>
+    <path d="M215 195 A160 160 0 0 0 55 35" fill="none" stroke="${arcC}" stroke-width="${arcW}"/>
+    <line x1="55" y1="195" x2="215" y2="195" stroke="var(--r)" stroke-width="${per ? 6 : 3}"/><line x1="55" y1="195" x2="55" y2="35" stroke="var(--r)" stroke-width="${per ? 6 : 3}"/>
+    <circle cx="55" cy="195" r="3.5" fill="var(--ink)"/>
+    ${T(135, 218, rl, '--r')}${T(48, 120, rl, '--r', 'end')}${mid}</svg>`;
 }
 function pcRender(){
-  const v = parseNum($('#pc-val').value), u = $('#pc-unit').value, ua = '平方' + u, n = pcShape;
-  const step = (t, e, x) => `<li><span class="t">${t}</span><span class="e">${e}</span>${x ? `<span class="x">${x}</span>` : ''}</li>`;
-  const split = m => `拆開算：${f(m)}×3 + ${f(m)}×0.1 + ${f(m)}×0.04 = ${f(R4(m*3))} + ${f(R4(m*0.1))} + ${f(R4(m*0.04))}`;
-  const name = n === 1 ? '整圓' : n === 2 ? '1/2 圓' : '1/4 圓';
-  $('#pc-per-f').textContent = n === 1 ? '= 直徑 × 3.14' : n === 2 ? '= 圓周長 ÷ 2 + 直徑' : '= 圓周長 ÷ 4 + 半徑 × 2';
-  $('#pc-area-f').textContent = n === 1 ? '= 半徑 × 半徑 × 3.14' : `= 半徑 × 半徑 × 3.14 ÷ ${n}`;
+  const v = parseNum($('#pc-val').value), u = $('#pc-unit').value, n = pcShape;
+  $('#pc-val-l').textContent = pcKnow === 'r' ? '半徑' : '直徑';
+  const nm = pcWhat === 'C'
+    ? (n === 1 ? '周長 = 直徑 × 3.14' : n === 2 ? '周長 = 直徑 × 3.14 ÷ 2 + 直徑' : '周長 = 直徑 × 3.14 ÷ 4 + 半徑 × 2')
+    : (n === 1 ? '面積 = 半徑 × 半徑 × 3.14' : `面積 = 半徑 × 半徑 × 3.14 ÷ ${n}`);
+  $('#pc-nm').textContent = nm;
   if (isNaN(v) || v <= 0){
-    $('#pc-fig').innerHTML = pcFigure(n, NaN, NaN, u);
-    ['#pc-per', '#pc-area'].forEach(s => $(s).textContent = '—');
-    $('#pc-per-s').innerHTML = $('#pc-area-s').innerHTML = '<li>請輸入大於 0 的數字</li>';
+    $('#pc-fig').innerHTML = pcFigure(n, pcWhat, NaN, NaN);
+    $('#pc-pre').textContent = ''; $('#pc-eq').textContent = '請輸入數字'; $('#pc-out').textContent = '—';
     refit(); return;
   }
   const r = pcKnow === 'r' ? v : R4(v / 2), d = pcKnow === 'r' ? R4(v * 2) : v;
-  const C = R4(d * PI), A = R4(r * r * PI), rr = R4(r * r);
-  const ps = [], as = [];
-  if (pcKnow === 'r') ps.push(step('先找直徑：半徑 × 2', `${f(r)} × 2 = ${f(d)}`));
-  else as.push(step('先找半徑：直徑 ÷ 2', `${f(d)} ÷ 2 = ${f(r)}`));
-  ps.push(step(n === 1 ? '周長 = 直徑 × 3.14' : '整個圓的周長 = 直徑 × 3.14', `${f(d)} × 3.14 = ${f(C)}`, split(d)));
-  let P = C;
-  if (n === 2){ const arc = R4(C / 2); P = R4(arc + d);
-    ps.push(step('弧長 = 圓周長 ÷ 2', `${f(C)} ÷ 2 = ${f(arc)}`));
-    ps.push(step('周長 = 弧長 + 直徑（1 條直的邊）', `${f(arc)} + ${f(d)} = ${f(P)}`)); }
-  if (n === 4){ const arc = R4(C / 4), two = R4(r * 2); P = R4(arc + two);
-    ps.push(step('弧長 = 圓周長 ÷ 4', `${f(C)} ÷ 4 = ${f(arc)}`));
-    ps.push(step('周長 = 弧長 + 半徑 × 2（2 條直的邊）', `${f(arc)} + ${f(r)} × 2 = ${f(arc)} + ${f(two)} = ${f(P)}`)); }
-  as.push(step('半徑 × 半徑', `${f(r)} × ${f(r)} = ${f(rr)}`));
-  as.push(step(n === 1 ? '面積 = 半徑 × 半徑 × 3.14' : '整個圓的面積 = 半徑 × 半徑 × 3.14', `${f(rr)} × 3.14 = ${f(A)}`, split(rr)));
-  let S = A;
-  if (n > 1){ S = R4(A / n); as.push(step(`${name}的面積 = 圓面積 ÷ ${n}`, `${f(A)} ÷ ${n} = ${f(S)}`)); }
-  $('#pc-fig').innerHTML = pcFigure(n, r, d, u);
-  $('#pc-per').innerHTML = `${f(P)}<span class="u">${u}</span>`;
-  $('#pc-area').innerHTML = `${f(S)}<span class="u">${ua}</span>`;
-  $('#pc-per-s').innerHTML = ps.join('');
-  $('#pc-area-s').innerHTML = as.join('');
-  const tip = $('#pc-tip');
-  tip.className = 'callout' + (n > 1 ? ' warn' : '');
-  tip.innerHTML = n === 1 ? '<strong>小提醒：</strong>周長用「直徑」，面積用「半徑」。'
-    : n === 2 ? '<strong>注意！</strong>半圓的周長不是只有彎彎的弧，還要加上底下那 1 條直徑。面積是整個圓的一半。'
-    : '<strong>注意！</strong>1/4 圓的周長除了弧，還要加上 2 條半徑。面積是整個圓的四分之一。';
+  let pre = '', eq, res, unit = u;
+  if (pcWhat === 'C'){
+    if (pcKnow === 'r') pre = `直徑 = ${f(r)} × 2 = ${f(d)}`;
+    const C = R4(d * PI);
+    if (n === 1){ res = C; eq = `${f(d)} × 3.14 = ${f(res)}`; }
+    else if (n === 2){ res = R4(C / 2 + d); eq = `${f(d)} × 3.14 ÷ 2 + ${f(d)} = ${f(R4(C / 2))} + ${f(d)} = ${f(res)}`; }
+    else { res = R4(C / 4 + r * 2); eq = `${f(d)} × 3.14 ÷ 4 + ${f(r)} × 2 = ${f(R4(C / 4))} + ${f(R4(r * 2))} = ${f(res)}`; }
+  } else {
+    if (pcKnow === 'd') pre = `半徑 = ${f(d)} ÷ 2 = ${f(r)}`;
+    const A = R4(r * r * PI);
+    res = R4(A / n); unit = '平方' + u;
+    eq = n === 1 ? `${f(r)} × ${f(r)} × 3.14 = ${f(res)}` : `${f(r)} × ${f(r)} × 3.14 ÷ ${n} = ${f(A)} ÷ ${n} = ${f(res)}`;
+  }
+  $('#pc-pre').textContent = pre;
+  $('#pc-eq').textContent = eq;
+  $('#pc-out').innerHTML = `${f(res)}<span class="u">${unit}</span>`;
+  $('#pc-fig').innerHTML = pcFigure(n, pcWhat, r, d);
   refit();
 }
 function pcSeg(id, set){
@@ -1082,6 +1072,7 @@ function pcSeg(id, set){
     set(b.dataset.v); pcRender();
   });
 }
+pcSeg('#pc-what', v => pcWhat = v);
 pcSeg('#pc-shape', v => pcShape = +v);
 pcSeg('#pc-know', v => pcKnow = v);
 $('#pc-val').addEventListener('input', pcRender);
