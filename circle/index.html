@@ -201,6 +201,20 @@ aside.calc{position:sticky;top:max(16px,env(safe-area-inset-top,0px));}
 .pc-res .big{font-family:var(--num);font-size:2.4rem;font-weight:600;line-height:1.2;color:var(--accent);overflow-wrap:anywhere}
 .pc-res .big .u{font-family:var(--font);font-size:1.1rem;color:var(--muted);margin-left:6px}
 .pc-fig svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.lk{border-bottom:3px solid currentColor;border-radius:2px;cursor:pointer;padding:0 1px}
+.lk:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.lk-arc{color:var(--c)}.lk-d{color:var(--d)}.lk-r{color:var(--r)}.lk-area{color:var(--a)}
+.pc-res .big .lk{border-bottom-width:4px}
+#pc-fig .part{transition:opacity .2s}
+#pc-fig[data-hl] .part{opacity:.22}
+#pc-fig[data-hl="all"] .part-arc,#pc-fig[data-hl="all"] .part-d,#pc-fig[data-hl="all"] .part-r,
+#pc-fig[data-hl="arc"] .part-arc,#pc-fig[data-hl="d"] .part-d,#pc-fig[data-hl="r"] .part-r,#pc-fig[data-hl="area"] .part-area,
+#pc-fig[data-hl="area"] text.part-area{opacity:1}
+#pc-fig[data-hl] path.part-arc,#pc-fig[data-hl] line.part{stroke-linecap:round}
+@media (prefers-reduced-motion:no-preference){
+  #pc-fig[data-hl="arc"] .part-arc,#pc-fig[data-hl="d"] line.part-d,#pc-fig[data-hl="r"] line.part-r,#pc-fig[data-hl="all"] :is(.part-arc,line.part-d,line.part-r){animation:pcpulse 1.2s ease-in-out infinite}
+  @keyframes pcpulse{50%{opacity:.45}}
+}
 @media (min-width:700px) and (min-height:480px){#pc-panel{height:100%;overflow:hidden}}
 .calc h2{margin:0 0 4px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
 .calc .pi{font-family:var(--num);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 8px;font-size:.95rem}
@@ -1010,28 +1024,32 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 
 /* ---------- 整頁圓周率計算器：周長／面積 × 整圓、1/2 圓、1/4 圓 ---------- */
 let pcWhat = 'C', pcShape = 1, pcKnow = 'r';
-function pcFigure(n, what, r, d){
+// v: values to write on the drawing (arc = length of the curved part, area = answer for area)
+function pcFigure(n, what, r, d, v){
+  v = v || {};
   const per = what === 'C';
   const fill = per ? 'var(--bg)' : 'var(--a-soft)';
-  const arcW = per ? 6 : 2, arcC = per ? 'var(--c)' : 'var(--muted)';
-  const T = (x, y, t, c, a) => `<text x="${x}" y="${y}" text-anchor="${a || 'middle'}" font-size="14" font-weight="700" fill="var(${c})">${t}</text>`;
+  const arcW = per ? 6 : 2, arcC = per ? 'var(--c)' : 'var(--muted)', edgeW = per ? 6 : 3;
+  const T = (x, y, t, c, part, a) => `<text class="part part-${part}" x="${x}" y="${y}" text-anchor="${a || 'middle'}" font-size="14" font-weight="700" fill="var(${c})">${t}</text>`;
   const rl = isNaN(r) ? '半徑' : '半徑 ' + f(r), dl = isNaN(d) ? '直徑' : '直徑 ' + f(d);
-  const mid = per ? '' : T(120, n === 1 ? 160 : n === 2 ? 118 : 162, '面積', '--a');
-  if (n === 1) return `<svg viewBox="0 0 240 240" role="img" aria-label="整圓">
-    <circle cx="120" cy="120" r="95" fill="${fill}" stroke="${arcC}" stroke-width="${arcW}"/>
-    <line x1="120" y1="120" x2="215" y2="120" stroke="var(--r)" stroke-width="4"/><circle cx="120" cy="120" r="3.5" fill="var(--ink)"/>
-    ${T(166, 111, rl, '--r')}${mid}</svg>`;
+  const areaT = (x, y) => per ? '' : T(x, y, v.area !== undefined ? '面積 ' + f(v.area) : '面積', '--a', 'area');
+  const arcT = (x, y, t, a) => per ? T(x, y, v.arc !== undefined ? t + ' ' + f(v.arc) : t, '--c', 'arc', a) : '';
+  if (n === 1) return `<svg viewBox="0 0 240 255" role="img" aria-label="整圓">
+    <circle class="part part-area" cx="120" cy="120" r="95" fill="${fill}"/>
+    <circle class="part part-arc" cx="120" cy="120" r="95" fill="none" stroke="${arcC}" stroke-width="${arcW}"/>
+    <line class="part part-r" x1="120" y1="120" x2="215" y2="120" stroke="var(--r)" stroke-width="4"/><circle cx="120" cy="120" r="3.5" fill="var(--ink)"/>
+    ${T(166, 111, rl, '--r', 'r')}${areaT(120, 165)}${arcT(120, 247, '周長')}</svg>`;
   if (n === 2) return `<svg viewBox="0 0 240 190" role="img" aria-label="半圓">
-    <path d="M25 150 A95 95 0 0 1 215 150 Z" fill="${fill}"/>
-    <path d="M25 150 A95 95 0 0 1 215 150" fill="none" stroke="${arcC}" stroke-width="${arcW}"/>
-    <line x1="25" y1="150" x2="215" y2="150" stroke="var(--d)" stroke-width="${per ? 6 : 3}"/><circle cx="120" cy="150" r="3.5" fill="var(--ink)"/>
-    ${T(120, 175, dl, '--d')}${mid}</svg>`;
+    <path class="part part-area" d="M25 150 A95 95 0 0 1 215 150 Z" fill="${fill}"/>
+    <path class="part part-arc" d="M25 150 A95 95 0 0 1 215 150" fill="none" stroke="${arcC}" stroke-width="${arcW}"/>
+    <line class="part part-d" x1="25" y1="150" x2="215" y2="150" stroke="var(--d)" stroke-width="${edgeW}"/><circle cx="120" cy="150" r="3.5" fill="var(--ink)"/>
+    ${T(120, 175, dl, '--d', 'd')}${areaT(120, 118)}${arcT(120, 40, '弧')}</svg>`;
   return `<svg viewBox="0 0 240 230" role="img" aria-label="四分之一圓">
-    <path d="M55 195 L215 195 A160 160 0 0 0 55 35 Z" fill="${fill}"/>
-    <path d="M215 195 A160 160 0 0 0 55 35" fill="none" stroke="${arcC}" stroke-width="${arcW}"/>
-    <line x1="55" y1="195" x2="215" y2="195" stroke="var(--r)" stroke-width="${per ? 6 : 3}"/><line x1="55" y1="195" x2="55" y2="35" stroke="var(--r)" stroke-width="${per ? 6 : 3}"/>
+    <path class="part part-area" d="M55 195 L215 195 A160 160 0 0 0 55 35 Z" fill="${fill}"/>
+    <path class="part part-arc" d="M215 195 A160 160 0 0 0 55 35" fill="none" stroke="${arcC}" stroke-width="${arcW}"/>
+    <line class="part part-r" x1="55" y1="195" x2="215" y2="195" stroke="var(--r)" stroke-width="${edgeW}"/><line class="part part-r" x1="55" y1="195" x2="55" y2="35" stroke="var(--r)" stroke-width="${edgeW}"/>
     <circle cx="55" cy="195" r="3.5" fill="var(--ink)"/>
-    ${T(135, 218, rl, '--r')}${T(48, 120, rl, '--r', 'end')}${mid}</svg>`;
+    ${T(135, 218, rl, '--r', 'r')}${T(48, 120, rl, '--r', 'r', 'end')}${areaT(122, 150)}${arcT(236, 26, '弧', 'end')}</svg>`;
 }
 function pcRender(){
   const v = parseNum($('#pc-val').value), u = $('#pc-unit').value, n = pcShape;
@@ -1040,31 +1058,47 @@ function pcRender(){
     ? (n === 1 ? '周長 = 直徑 × 3.14' : n === 2 ? '周長 = 直徑 × 3.14 ÷ 2 + 直徑' : '周長 = 直徑 × 3.14 ÷ 4 + 半徑 × 2')
     : (n === 1 ? '面積 = 半徑 × 半徑 × 3.14' : `面積 = 半徑 × 半徑 × 3.14 ÷ ${n}`);
   $('#pc-nm').textContent = nm;
+  $('#pc-fig').removeAttribute('data-hl');
   if (isNaN(v) || v <= 0){
     $('#pc-fig').innerHTML = pcFigure(n, pcWhat, NaN, NaN);
     $('#pc-pre').textContent = ''; $('#pc-eq').textContent = '請輸入數字'; $('#pc-out').textContent = '—';
     refit(); return;
   }
+  // each linked piece of the working is coloured like its part of the drawing and lights it up when pointed at
+  const K = (part, t) => `<span class="lk lk-${part}" data-part="${part}" tabindex="0">${t}</span>`;
   const r = pcKnow === 'r' ? v : R4(v / 2), d = pcKnow === 'r' ? R4(v * 2) : v;
-  let pre = '', eq, res, unit = u;
+  let pre = '', eq, res, unit = u, vals = {};
   if (pcWhat === 'C'){
-    if (pcKnow === 'r') pre = `直徑 = ${f(r)} × 2 = ${f(d)}`;
+    if (pcKnow === 'r') pre = `${K('d', '直徑')} = ${f(r)} × 2 = ${K('d', f(d))}`;
     const C = R4(d * PI);
-    if (n === 1){ res = C; eq = `${f(d)} × 3.14 = ${f(res)}`; }
-    else if (n === 2){ res = R4(C / 2 + d); eq = `${f(d)} × 3.14 ÷ 2 + ${f(d)} = ${f(R4(C / 2))} + ${f(d)} = ${f(res)}`; }
-    else { res = R4(C / 4 + r * 2); eq = `${f(d)} × 3.14 ÷ 4 + ${f(r)} × 2 = ${f(R4(C / 4))} + ${f(R4(r * 2))} = ${f(res)}`; }
+    if (n === 1){ res = C; vals.arc = C; eq = `${K('arc', `${f(d)} × 3.14`)} = ${K('arc', f(res))}`; }
+    else if (n === 2){ const arc = R4(C / 2); res = R4(arc + d); vals.arc = arc;
+      eq = `${K('arc', `${f(d)} × 3.14 ÷ 2`)} + ${K('d', f(d))} = ${K('arc', f(arc))} + ${K('d', f(d))} = ${f(res)}`; }
+    else { const arc = R4(C / 4), two = R4(r * 2); res = R4(arc + two); vals.arc = arc;
+      eq = `${K('arc', `${f(d)} × 3.14 ÷ 4`)} + ${K('r', `${f(r)} × 2`)} = ${K('arc', f(arc))} + ${K('r', f(two))} = ${f(res)}`; }
   } else {
-    if (pcKnow === 'd') pre = `半徑 = ${f(d)} ÷ 2 = ${f(r)}`;
+    if (pcKnow === 'd') pre = `${K('r', '半徑')} = ${f(d)} ÷ 2 = ${K('r', f(r))}`;
     const A = R4(r * r * PI);
-    res = R4(A / n); unit = '平方' + u;
-    eq = n === 1 ? `${f(r)} × ${f(r)} × 3.14 = ${f(res)}` : `${f(r)} × ${f(r)} × 3.14 ÷ ${n} = ${f(A)} ÷ ${n} = ${f(res)}`;
+    res = R4(A / n); unit = '平方' + u; vals.area = res;
+    eq = n === 1 ? `${K('r', f(r))} × ${K('r', f(r))} × 3.14 = ${K('area', f(res))}`
+      : `${K('r', f(r))} × ${K('r', f(r))} × 3.14 ÷ ${n} = ${f(A)} ÷ ${n} = ${K('area', f(res))}`;
   }
-  $('#pc-pre').textContent = pre;
-  $('#pc-eq').textContent = eq;
-  $('#pc-out').innerHTML = `${f(res)}<span class="u">${unit}</span>`;
-  $('#pc-fig').innerHTML = pcFigure(n, pcWhat, r, d);
+  $('#pc-pre').innerHTML = pre;
+  $('#pc-eq').innerHTML = eq;
+  $('#pc-out').innerHTML = `${K(pcWhat === 'C' ? 'all' : 'area', f(res))}<span class="u">${unit}</span>`;
+  $('#pc-fig').innerHTML = pcFigure(n, pcWhat, r, d, vals);
   refit();
 }
+// point at (or tap) a coloured piece of the working → that part of the drawing lights up
+(function(){
+  const res = document.querySelector('.pc-res'), fig = $('#pc-fig');
+  const on = e => { const k = e.target.closest('.lk'); if (k) fig.dataset.hl = k.dataset.part; };
+  const off = e => { if (e.target.closest('.lk')) fig.removeAttribute('data-hl'); };
+  res.addEventListener('mouseover', on); res.addEventListener('focusin', on);
+  res.addEventListener('mouseout', off); res.addEventListener('focusout', off);
+  res.addEventListener('click', e => { const k = e.target.closest('.lk'); if (!k) return;
+    if (fig.dataset.hl === k.dataset.part) fig.removeAttribute('data-hl'); else fig.dataset.hl = k.dataset.part; });
+})();
 function pcSeg(id, set){
   $(id).addEventListener('click', e => {
     const b = e.target.closest('button[data-v]'); if (!b) return;
