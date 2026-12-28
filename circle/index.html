@@ -181,8 +181,8 @@ aside.calc{position:sticky;top:max(16px,env(safe-area-inset-top,0px));}
 /* 整頁計算器：上面選「周長／面積」，再選形狀、已知半徑或直徑 */
 .app.solo{grid-template-columns:minmax(0,1fr)}
 .app.solo aside.calc{display:none}
-.pc-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;max-width:1100px;margin:0 auto}
-@media (max-width:760px){.pc-wrap{grid-template-columns:minmax(0,1fr)}}
+.pc-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start;max-width:1100px;margin:0 auto}
+@media (max-width:760px),(max-aspect-ratio:1/1){.pc-wrap{grid-template-columns:minmax(0,1fr)}}
 .pc-left{display:flex;flex-direction:column;gap:12px;min-width:0}
 .pc-q{font-weight:700;color:var(--muted);font-size:.9rem;margin-bottom:-4px}
 .pc-btns{display:grid;gap:8px}
@@ -200,7 +200,18 @@ aside.calc{position:sticky;top:max(16px,env(safe-area-inset-top,0px));}
 .pc-res .eq{font-family:var(--num);font-size:1rem;overflow-wrap:anywhere}
 .pc-res .big{font-family:var(--num);font-size:2.4rem;font-weight:600;line-height:1.2;color:var(--accent);overflow-wrap:anywhere}
 .pc-res .big .u{font-family:var(--font);font-size:1.1rem;color:var(--muted);margin-left:6px}
-.pc-fig svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.pc-fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.pc-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pc-work{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.w-l{font-weight:900;font-size:1.25rem;white-space:nowrap}
+.w-e{font-family:var(--num);font-size:1.15rem;padding:6px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);overflow-wrap:anywhere}
+.w-l.w-arc{color:var(--c)}.w-e.w-arc{background:var(--c-soft);border-color:transparent}
+.w-l.w-d{color:var(--d)}.w-e.w-d{background:var(--d-soft);border-color:transparent}
+.w-l.w-r{color:var(--r)}.w-e.w-r{background:var(--r-soft);border-color:transparent}
+.w-l.w-area{color:var(--a)}.w-e.w-area{background:var(--a-soft);border-color:transparent}
+.w-l.w-all,.w-l.w-whole{color:var(--ink)}
+.w-e.w-all{border:2px solid var(--ink);font-weight:600}
+.lk-all{color:var(--ink)}
 .lk{border-bottom:3px solid currentColor;border-radius:2px;cursor:pointer;padding:0 1px}
 .lk:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .lk-arc{color:var(--c)}.lk-d{color:var(--d)}.lk-r{color:var(--r)}.lk-area{color:var(--a)}
@@ -399,12 +410,13 @@ textarea.field{width:100%;min-height:70px;font-family:var(--num);font-size:.8rem
               <div class="pc-in"><label for="pc-val" id="pc-val-l">半徑</label><input id="pc-val" class="field num" inputmode="decimal" value="5"><select id="pc-unit" class="field" aria-label="單位"><option>公分</option><option>公尺</option></select></div>
               <div class="pc-res" aria-live="polite">
                 <div class="nm" id="pc-nm"></div>
-                <div class="eq" id="pc-pre"></div>
-                <div class="eq" id="pc-eq"></div>
                 <div class="big" id="pc-out"></div>
               </div>
             </div>
-            <div class="pc-fig" id="pc-fig"></div>
+            <div class="pc-right">
+              <div class="pc-fig" id="pc-fig"></div>
+              <div class="pc-work" id="pc-work" aria-live="polite"></div>
+            </div>
           </div>
         </div></div>
       </section>
@@ -1061,37 +1073,50 @@ function pcRender(){
   $('#pc-fig').removeAttribute('data-hl');
   if (isNaN(v) || v <= 0){
     $('#pc-fig').innerHTML = pcFigure(n, pcWhat, NaN, NaN);
-    $('#pc-pre').textContent = ''; $('#pc-eq').textContent = '請輸入數字'; $('#pc-out').textContent = '—';
+    $('#pc-work').innerHTML = '<div class="w-l">請輸入數字</div>'; $('#pc-out').textContent = '—';
     refit(); return;
   }
   // each linked piece of the working is coloured like its part of the drawing and lights it up when pointed at
   const K = (part, t) => `<span class="lk lk-${part}" data-part="${part}" tabindex="0">${t}</span>`;
   const r = pcKnow === 'r' ? v : R4(v / 2), d = pcKnow === 'r' ? R4(v * 2) : v;
-  let pre = '', eq, res, unit = u, vals = {};
+  const rows = [], vals = {};   // [label, colour part, working]
+  let res, unit = u;
   if (pcWhat === 'C'){
-    if (pcKnow === 'r') pre = `${K('d', '直徑')} = ${f(r)} × 2 = ${K('d', f(d))}`;
     const C = R4(d * PI);
-    if (n === 1){ res = C; vals.arc = C; eq = `${K('arc', `${f(d)} × 3.14`)} = ${K('arc', f(res))}`; }
-    else if (n === 2){ const arc = R4(C / 2); res = R4(arc + d); vals.arc = arc;
-      eq = `${K('arc', `${f(d)} × 3.14 ÷ 2`)} + ${K('d', f(d))} = ${K('arc', f(arc))} + ${K('d', f(d))} = ${f(res)}`; }
-    else { const arc = R4(C / 4), two = R4(r * 2); res = R4(arc + two); vals.arc = arc;
-      eq = `${K('arc', `${f(d)} × 3.14 ÷ 4`)} + ${K('r', `${f(r)} × 2`)} = ${K('arc', f(arc))} + ${K('r', f(two))} = ${f(res)}`; }
+    if (n === 1){
+      if (pcKnow === 'r') rows.push(['直徑', 'd', `${f(r)} × 2 = ${K('d', f(d))}`]);
+      res = C; vals.arc = C;
+      rows.push(['周長', 'arc', `${K('d', f(d))} × 3.14 = ${K('arc', f(C))}`]);
+    } else if (n === 2){
+      const arc = R4(C / 2); res = R4(arc + d); vals.arc = arc;
+      rows.push(['弧長', 'arc', `${K('arc', `${f(d)} × 3.14 ÷ 2`)} = ${K('arc', f(arc))}`]);
+      rows.push(['直徑', 'd', pcKnow === 'r' ? `${f(r)} × 2 = ${K('d', f(d))}` : K('d', f(d))]);
+      rows.push(['周長', 'all', `${K('arc', f(arc))} + ${K('d', f(d))} = ${K('all', f(res))}`]);
+    } else {
+      const arc = R4(C / 4), two = R4(r * 2); res = R4(arc + two); vals.arc = arc;
+      if (pcKnow === 'd') rows.push(['半徑', 'r', `${f(d)} ÷ 2 = ${K('r', f(r))}`]);
+      rows.push(['弧長', 'arc', `${K('arc', `${f(r)} × 2 × 3.14 ÷ 4`)} = ${K('arc', f(arc))}`]);
+      rows.push(['兩條半徑', 'r', `${K('r', `${f(r)} × 2`)} = ${K('r', f(two))}`]);
+      rows.push(['周長', 'all', `${K('arc', f(arc))} + ${K('r', f(two))} = ${K('all', f(res))}`]);
+    }
   } else {
-    if (pcKnow === 'd') pre = `${K('r', '半徑')} = ${f(d)} ÷ 2 = ${K('r', f(r))}`;
+    if (pcKnow === 'd') rows.push(['半徑', 'r', `${f(d)} ÷ 2 = ${K('r', f(r))}`]);
     const A = R4(r * r * PI);
     res = R4(A / n); unit = '平方' + u; vals.area = res;
-    eq = n === 1 ? `${K('r', f(r))} × ${K('r', f(r))} × 3.14 = ${K('area', f(res))}`
-      : `${K('r', f(r))} × ${K('r', f(r))} × 3.14 ÷ ${n} = ${f(A)} ÷ ${n} = ${K('area', f(res))}`;
+    if (n === 1) rows.push(['面積', 'area', `${K('r', f(r))} × ${K('r', f(r))} × 3.14 = ${K('area', f(A))}`]);
+    else {
+      rows.push(['整圓面積', 'whole', `${K('r', f(r))} × ${K('r', f(r))} × 3.14 = ${f(A)}`]);
+      rows.push([`${n === 2 ? '1/2' : '1/4'} 圓面積`, 'area', `${f(A)} ÷ ${n} = ${K('area', f(res))}`]);
+    }
   }
-  $('#pc-pre').innerHTML = pre;
-  $('#pc-eq').innerHTML = eq;
+  $('#pc-work').innerHTML = rows.map(([l, k, w]) => `<div class="w-l w-${k}">${l}</div><div class="w-e w-${k}">${w}</div>`).join('');
   $('#pc-out').innerHTML = `${K(pcWhat === 'C' ? 'all' : 'area', f(res))}<span class="u">${unit}</span>`;
   $('#pc-fig').innerHTML = pcFigure(n, pcWhat, r, d, vals);
   refit();
 }
 // point at (or tap) a coloured piece of the working → that part of the drawing lights up
 (function(){
-  const res = document.querySelector('.pc-res'), fig = $('#pc-fig');
+  const res = document.querySelector('#view-calc .pc-wrap'), fig = $('#pc-fig');
   const on = e => { const k = e.target.closest('.lk'); if (k) fig.dataset.hl = k.dataset.part; };
   const off = e => { if (e.target.closest('.lk')) fig.removeAttribute('data-hl'); };
   res.addEventListener('mouseover', on); res.addEventListener('focusin', on);
