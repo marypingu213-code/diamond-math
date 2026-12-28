@@ -204,6 +204,7 @@ aside.calc{position:sticky;top:max(16px,env(safe-area-inset-top,0px));}
 .cp-stage .pc.t0{fill:var(--d-soft);stroke:var(--d)}.cp-stage .pc.t1{fill:var(--r-soft);stroke:var(--r)}.cp-stage .pc.t2{fill:var(--c-soft);stroke:var(--c)}
 .cp-stage .pc{stroke-width:2.5}
 .cp-stage .fig-o{fill:var(--ink)}
+.cp-stage path.trace{fill:none;stroke-width:6;stroke-linecap:round}
 .cp-stage .pc-o{stroke:none}
 .gc{margin-top:12px;max-width:360px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
 .gc-h{font-weight:900;font-size:.95rem;margin-bottom:6px}
@@ -1352,18 +1353,24 @@ const cpTf = (pc, tx, ty, e) => {
   return `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) translate(${-pc.cx} ${-pc.cy})`;
 };
 let cpLayout = null;
+const CP_SUB = ['#d64545', '#2f6fd6', '#2e9a5a', '#d49a1a', '#c2409a', '#14a3a3'];
 function cpRenderStage(){
   const p = cpCur;
   // centres in the original figure
   const seen = new Set(); let dots = '';
   p.terms.forEach(t => t.pieces.forEach(pc => { const o = cpO(pc); if (o && !seen.has(o + '')){ seen.add(o + ''); dots += `<circle class="fig-o" cx="${o[0]}" cy="${o[1]}" r="4"/>`; } }));
-  let pcs = '';
+  // perimeter: a part made of several pieces gets one colour per piece, so students see which piece goes where
+  let pcs = '', traces = '', sub = 0;
   p.terms.forEach((t, i) => t.pieces.forEach(pc => {
-    const o = cpO(pc);
-    pcs += `<g class="pcg" data-t="${i}" style="opacity:0"><path class="pc t${i}${pc.ln ? ' ln' : ''}" d="${pc.d}"/>${o ? `<circle class="pc-o tc${i}" cx="${o[0]}" cy="${o[1]}" r="4.5"/>` : ''}</g>`;
+    const o = cpO(pc), col = p.kind === 'C' && t.pieces.length > 1 ? CP_SUB[sub++ % CP_SUB.length] : '';
+    const st = col ? ` style="stroke:${col}"` : '', fl = col ? ` style="fill:${col}"` : '';
+    pcs += `<g class="pcg" data-t="${i}" style="opacity:0"><path class="pc t${i}${pc.ln ? ' ln' : ''}" d="${pc.d}"${st}/>${o ? `<circle class="pc-o tc${i}" cx="${o[0]}" cy="${o[1]}" r="4.5"${fl}/>` : ''}</g>`;
+    // the same line in the original figure lights up in that colour while the piece moves away
+    if (pc.ln) traces += `<path class="trace tc${i}" d="${pc.d}" style="opacity:0${col ? ';stroke:' + col : ''}"/>`;
+    else traces += '<g class="trace"></g>';
   }));
   $('#cp-stage').innerHTML = `<svg viewBox="0 0 640 300" role="img" aria-label="${esc(p.title)}">
-    <g class="cp-figure">${p.fig()}${dots}</g><g class="cp-boxes"></g><g class="cp-pcs">${pcs}</g></svg>`;
+    <g class="cp-figure">${p.fig()}</g><g class="cp-traces">${traces}</g><g>${dots}</g><g class="cp-boxes"></g><g class="cp-pcs">${pcs}</g></svg>`;
   const svg = $('#cp-stage svg'), groups = [...svg.querySelectorAll('.pcg')];
   // measure every term at its final pose (same size as in the figure), placed around the origin
   let k = 0; const meas = p.terms.map(t => {
@@ -1405,17 +1412,18 @@ function cpRenderStage(){
 function cpPlay(){
   cancelAnimationFrame(cpAnim);
   const p = cpCur; cpRenderStage();
-  const svg = $('#cp-stage svg'), els = [...svg.querySelectorAll('.pcg')];
+  const svg = $('#cp-stage svg'), els = [...svg.querySelectorAll('.pcg')], trs = [...svg.querySelectorAll('.cp-traces > .trace')];
   const list = []; let k = 0;
-  p.terms.forEach((t, i) => t.pieces.forEach(pc => list.push({pc, i, el: els[k++]})));
+  p.terms.forEach((t, i) => t.pieces.forEach(pc => { list.push({pc, i, el: els[k], tr: trs[k]}); k++; }));
   const dur = 1300, gap = 1500, total = gap * (p.terms.length - 1) + dur + 50;
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const t0 = performance.now();
   const frame = now => {
     const t = reduce ? total : now - t0;
-    list.forEach(({pc, i, el}) => {
-      const e = ease(Math.max(0, Math.min(1, (t - i * gap) / dur)));
+    list.forEach(({pc, i, el, tr}) => {
+      const lp = Math.max(0, Math.min(1, (t - i * gap) / dur)), e = ease(lp);
+      if (tr) tr.style.opacity = Math.min(1, lp * 2.5);
       el.setAttribute('transform', cpTf(pc, cpLayout[i].tx, cpLayout[i].ty + (pc.dy || 0), e));
       el.style.opacity = t >= i * gap ? 1 : 0;
     });
