@@ -188,11 +188,11 @@ aside.calc{position:sticky;top:max(16px,env(safe-area-inset-top,0px));}
 .cp-pick button{display:flex;flex-direction:column;align-items:center;gap:1px;border:2px solid var(--line);background:var(--paper);border-radius:10px;padding:3px 6px;font-size:.75rem;font-weight:700;color:var(--muted)}
 .cp-pick button svg{width:44px;height:44px;display:block}
 .cp-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-.cp-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"l r" "g r";gap:12px 20px;align-items:start}
+.cp-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"l r" "l g";grid-template-rows:auto 1fr;gap:12px 20px;align-items:start}
 .cp-left{grid-area:l}.cp-right{grid-area:r}.gc{grid-area:g}
 @media (max-width:760px),(max-aspect-ratio:1/1){.cp-main{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);grid-template-areas:"l l" "r g"}.gc{margin-top:0}}
 .cp-title{margin:0 0 6px;font-size:1.25rem;font-weight:900}
-.cp-stage svg{width:100%;height:auto;display:block}
+.cp-stage svg{width:100%;height:auto;display:block;margin:0 auto}
 .cp-stage .fig-shade{fill:var(--shade)}.cp-stage .fig-paper{fill:var(--paper)}
 .cp-stage .fig-line{fill:none;stroke:var(--ink);stroke-width:2}
 .cp-stage .fig-dash{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
@@ -1372,23 +1372,34 @@ function cpRenderStage(){
     const bb = g.getBBox(); g.remove(); return bb;
   });
   const fb = svg.querySelector('.cp-figure').getBBox();
-  const cy = fb.y + fb.height / 2, pad = 18, opW = 40;
-  let x = fb.x + fb.width + 44, boxes = '', minY = fb.y, maxY = fb.y + fb.height;
+  const pad = 18, opW = 40, labH = 30;
+  const sz = meas.map(bb => ({w: bb.width + pad * 2, h: bb.height + pad * 2}));
+  const rowW = sz.reduce((a, z) => a + z.w, 0) + opW * (sz.length - 1), rowH = Math.max(...sz.map(z => z.h)) + labH;
+  // two layouts: pieces beside the figure, or in a row under it — pick the one that draws bigger in the stage
+  // stage width from the panel (not from the drawing itself, which would feed back into the choice)
+  const main = document.querySelector('#view-comp .cp-main'), one = /"l l"/.test(getComputedStyle(main).gridTemplateAreas);
+  const sw = (main.clientWidth || 900) * (one ? 1 : 1.35 / 2.35), sh = sw * (one ? .55 : .8);   // room the stage has, as a ratio of its width
+  const sideW = fb.width + 44 + rowW, sideH = Math.max(fb.height, rowH);
+  const stackW = Math.max(fb.width, rowW), stackH = fb.height + 36 + rowH;
+  const stack = Math.min(sw / stackW, sh / stackH) > Math.min(sw / sideW, sh / sideH);
+  let x0, cy, figDX = 0;
+  if (stack){ x0 = fb.x + (fb.width - stackW) / 2 + (stackW - rowW) / 2; cy = fb.y + fb.height + 36 + (rowH - labH) / 2; }
+  else { x0 = fb.x + fb.width + 44; cy = fb.y + fb.height / 2; }
+  let x = x0, boxes = '', minY = fb.y, maxY = fb.y + fb.height, minX = fb.x, maxX = fb.x + fb.width;
   const place = [];
   p.terms.forEach((t, i) => {
-    const bb = meas[i], w = bb.width + pad * 2, h = bb.height + pad * 2;
-    if (t.op && i > 0){ boxes += `<text class="op cop" data-t="${i}" x="${x - opW / 2}" y="${cy + 10}" text-anchor="middle" style="opacity:0">${t.op}</text>`; }
-    else if (t.op) { boxes += `<text class="op cop" data-t="${i}" x="${x - 22}" y="${cy + 10}" text-anchor="middle" style="opacity:0">${t.op}</text>`; }
+    const bb = meas[i], {w, h} = sz[i];
+    if (t.op) boxes += `<text class="op cop" data-t="${i}" x="${x - opW / 2}" y="${cy + 10}" text-anchor="middle" style="opacity:0">${t.op}</text>`;
     const bx = x + w / 2;
     boxes += `<g class="cbox" data-t="${i}" style="opacity:0"><rect class="box tc${i}${cpSel === i ? ' sel' : ''}" x="${x}" y="${cy - h / 2}" width="${w}" height="${h}" rx="12" style="fill:transparent" data-t="${i}"/>
       <text class="bname tc${i}" x="${bx}" y="${cy + h / 2 + 22}" text-anchor="middle" data-t="${i}">${t.name}</text></g>`;
     place.push({tx: bx - (bb.x + bb.width / 2), ty: cy - (bb.y + bb.height / 2)});
-    minY = Math.min(minY, cy - h / 2); maxY = Math.max(maxY, cy + h / 2 + 30);
-    x += w + opW;
+    minY = Math.min(minY, cy - h / 2); maxY = Math.max(maxY, cy + h / 2 + labH);
+    minX = Math.min(minX, x); x += w + opW; maxX = Math.max(maxX, x - opW);
   });
   svg.querySelector('.cp-boxes').innerHTML = boxes;
-  const vx = Math.min(fb.x, 0) - 6, vw = x - opW + 8 - vx;
-  svg.setAttribute('viewBox', `${vx} ${minY - 8} ${vw} ${maxY - minY + 16}`);
+  svg.setAttribute('viewBox', `${minX - 8} ${minY - 8} ${maxX - minX + 16} ${maxY - minY + 16}`);
+  svg.style.maxHeight = sh + 'px';
   cpLayout = place;
 }
 function cpPlay(){
