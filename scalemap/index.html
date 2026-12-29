@@ -74,7 +74,9 @@ table.pairs td.on{background:color-mix(in srgb,var(--pc) 18%,var(--card));outlin
 @media(prefers-reduced-motion:reduce){.fl{animation:none}}
 .shake{animation:shk .4s}
 @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.draw2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;align-items:start}
+.draw2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:18px;align-items:start}
+.tool2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.draw2 svg{margin:0 auto}
 .gl{font-weight:900;font-size:18px;margin:0 0 6px}
 .area{margin-top:12px;display:none}
 .area.show{display:block}
@@ -133,8 +135,11 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
  <div class="band"><div class="wrap">
   <h2>在方格紙上畫放大圖、縮圖</h2>
   <p class="lead">看<span class="ta">甲圖</span>從一點走到下一點走了幾格，<span class="tb">乙圖</span>就走「幾格 × 倍數」。在右邊方格紙上，<b>點一下</b>下一個頂點的位置。</p>
-  <div class="chips" id="k2"></div>
-  <div class="chips"><button type="button" id="nx2">換一個圖形</button><button type="button" id="hn2">提示</button><button type="button" id="rs2">重畫</button></div>
+  <div class="tool2">
+   <div id="k2"><div class="chips"><button class="chip" type="button" data-k="2" aria-pressed="true">畫 2 倍放大圖</button><button class="chip" type="button" data-k="3" aria-pressed="false">畫 3 倍放大圖</button></div>
+    <div class="chips"><button class="chip" type="button" data-k="0.5" aria-pressed="false">畫 ½ 倍縮圖</button><button class="chip" type="button" data-k="0.3333333333333333" aria-pressed="false">畫 ⅓ 倍縮圖</button></div></div>
+   <div class="chips"><button type="button" id="nx2">換一個圖形</button><button type="button" id="hn2">提示</button><button type="button" id="rs2">重畫</button></div>
+  </div>
   <p class="hint" id="h2" aria-live="polite"></p>
   <div class="draw2">
    <div class="panel fig"><p class="gl ta">甲圖（原圖）</p><svg id="ga2" role="img" aria-label="甲圖"></svg></div>
@@ -341,11 +346,11 @@ start1();
 const SH2=[[[0,0],[3,0],[0,2]],[[0,0],[3,0],[3,2],[0,2]],[[0,0],[4,0],[3,2],[1,2]],[[0,0],[3,0],[3,1],[1,1],[1,3],[0,3]],[[0,0],[3,0],[4,2],[1,2]],[[0,0],[2,0],[2,1],[3,1],[3,3],[0,3]]];
 const LET='ABCDEFGHIJKL';
 let k2=2,si2=0,D;
-chips($('#k2'),{2:'畫 2 倍放大圖',3:'畫 3 倍放大圖','0.5':'畫 ½ 倍縮圖'},'2',k=>{k2=+k;start2()});
-function start2(){const base=SH2[si2],P=k2<1?base.map(([x,y])=>[x*2,y*2]):base,n=P.length;
+$('#k2').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#k2').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));k2=+b.dataset.k;start2()};
+function start2(){const base=SH2[si2],m=k2<1?Math.round(1/k2):1,P=base.map(([x,y])=>[x*m,y*m]),n=P.length;
  const w=Math.max(...P.map(p=>p[0])),h=Math.max(...P.map(p=>p[1]));
- const tw=w*k2,th=h*k2,cols=tw+2+ (k2<1?2:1),rows=th+2;
- D={P,n,w,h,cols:Math.max(cols,6),rows:Math.max(rows,5),o:[1,1],got:[],wrong:0,done:false,hint:false};
+ const tw=Math.round(w*k2),th=Math.round(h*k2),cols=Math.max(tw+6,12),rows=Math.max(th+4,8);
+ D={P,n,w,h,cols,rows,o:[Math.floor((cols-tw)/2),Math.floor((rows-th)/2)],got:[],wrong:0,done:false,hint:false};
  D.got=[[D.o[0]+P[0][0]*k2,D.o[1]+P[0][1]*k2]];
  $('#gbt').innerHTML=k2<1?`乙圖（甲圖的 ${kH(k2)} 倍縮圖）`:`乙圖（甲圖的 ${k2} 倍放大圖）`;
  $('#ar2').classList.remove('show');draw2()}
@@ -358,8 +363,11 @@ function draw2(){const{P,n}=D,U=40,i=D.got.length;
   const Q=P.map(T);h+=`<polygon points="${Q.map(q=>q.join(',')).join(' ')}" fill="var(--ga)" fill-opacity=".15" stroke="var(--ga)" stroke-width="3" stroke-linejoin="round"/>`;
   if(!D.done&&i<n){const a=Q[i-1],b=Q[i],c=[a[0],b[1]];h+=`<path d="M${a[0]} ${a[1]} L${b[0]} ${a[1]} L${b[0]} ${b[1]}" fill="none" stroke="${COL[i%6]}" stroke-width="4" stroke-dasharray="7 6"/>`}
   const cx=Q.reduce((s,q)=>s+q[0],0)/n,cy=Q.reduce((s,q)=>s+q[1],0)/n;
+  const ins=([x,y])=>{let c=false;for(let a=0,b=n-1;a<n;b=a++){const[xi,yi]=Q[a],[xj,yj]=Q[b];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+  for(let j=0;j<n;j++){const dx=P[(j+1)%n][0]-P[j][0],dy=P[(j+1)%n][1]-P[j][1];if(dx&&dy)continue;const a=Q[j],b=Q[(j+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];let nx=-(b[1]-a[1]),ny=b[0]-a[0];const l=Math.hypot(nx,ny);nx/=l;ny/=l;if(ins([m[0]+nx*4,m[1]+ny*4])){nx=-nx;ny=-ny}
+   h+=`<text x="${m[0]+nx*(ny?20:16)}" y="${m[1]+ny*20+7}" text-anchor="middle" font-size="20" fill="var(--ink)">${Math.abs(dx)+Math.abs(dy)}</text>`}
   Q.forEach((a,j)=>{const vx=a[0]-cx,vy=a[1]-cy,l=Math.hypot(vx,vy)||1;h+=`<circle cx="${a[0]}" cy="${a[1]}" r="7" fill="${COL[j%6]}" stroke="var(--card)" stroke-width="2"/><text x="${a[0]+vx/l*24}" y="${a[1]+vy/l*24+7}" text-anchor="middle" font-size="20" fill="${COL[j%6]}">${LET[j]}</text>`});
-  const s=$('#ga2');s.setAttribute('viewBox',`0 0 ${cols*U} ${rows*U}`);s.style.maxWidth=cols*U+'px';s.innerHTML=h}
+  const s=$('#ga2');s.setAttribute('viewBox',`0 0 ${cols*U} ${rows*U}`);s.dataset.c=cols;s.innerHTML=h}
  /* 乙 */
  {const{cols,rows}=D,T=([x,y])=>[x*U,(rows-y)*U];let h='';
   for(let x=0;x<=cols;x++)h+=`<line x1="${x*U}" y1="0" x2="${x*U}" y2="${rows*U}" stroke="var(--grid)"/>`;for(let y=0;y<=rows;y++)h+=`<line x1="0" y1="${y*U}" x2="${cols*U}" y2="${y*U}" stroke="var(--grid)"/>`;
@@ -373,7 +381,7 @@ function draw2(){const{P,n}=D,U=40,i=D.got.length;
   G.forEach((a,j)=>{let vx=a[0]-gc[0],vy=a[1]-gc[1];const full=D.done;if(!full||G.length<2){vx=-1;vy=1}const l=Math.hypot(vx,vy)||1;
    h+=`<circle cx="${a[0]}" cy="${a[1]}" r="8" fill="${COL[j%6]}" stroke="var(--card)" stroke-width="2"/><text x="${a[0]+vx/l*24}" y="${a[1]+vy/l*24+7}" text-anchor="middle" font-size="20" fill="${COL[j%6]}">${LB2(j)}</text>`});
   if(!D.done)for(let x=0;x<=cols;x++)for(let y=0;y<=rows;y++){const[X,Y]=T([x,y]);h+=`<circle data-x="${x}" data-y="${y}" cx="${X}" cy="${Y}" r="${U*.45}" fill="transparent" style="cursor:pointer"/>`}
-  const s=$('#gb2');s.setAttribute('viewBox',`0 0 ${cols*U} ${rows*U}`);s.style.maxWidth=cols*U+'px';s.innerHTML=h}
+  const s=$('#gb2');s.setAttribute('viewBox',`0 0 ${cols*U} ${rows*U}`);s.dataset.c=cols;s.innerHTML=h;size2()}
  /* hint text */
  const hb=$('#h2');
  if(D.done){hb.className='hint ok';hb.textContent=`畫好了！乙圖是甲圖的 ${kT(k2)} 倍${k2<1?'縮圖':'放大圖'}。`;return}
@@ -388,6 +396,10 @@ $('#gb2').addEventListener('click',e=>{const c=e.target.closest('[data-x]');if(!
 function area(P){let s=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];s+=p[0]*q[1]-q[0]*p[1]});return Math.abs(s)/2}
 function showArea(){const a1=area(D.P),a2=area(D.got),kk=k2<1?`${kH(k2)} × ${kH(k2)} ＝ ${fracH(1,Math.round(1/(k2*k2)))}`:`${k2} × ${k2} ＝ ${k2*k2}`;
  const el=$('#ar2');el.innerHTML=`<h3>比一比面積</h3><p class="key"><span class="ta">甲圖</span>面積 ＝ ${fmtN(a1)} 格，<span class="tb">乙圖</span>面積 ＝ ${fmtN(a2)} 格。</p><p class="key">邊長變成 ${kH(k2)} 倍，面積變成 <b>${kk} 倍</b>（不是 ${kH(k2)} 倍喔！）</p>`;el.classList.add('show')}
+/* same square size on both sheets */
+function size2(){const a=$('#ga2'),b=$('#gb2'),wa=a.parentNode.clientWidth-36,wb=b.parentNode.clientWidth-36;if(wa<=0||wb<=0)return;
+ const c=Math.min(40,wa/+a.dataset.c,wb/+b.dataset.c);a.style.width=(+a.dataset.c*c)+'px';b.style.width=(+b.dataset.c*c)+'px'}
+new ResizeObserver(size2).observe($('.draw2'));
 $('#nx2').onclick=()=>{si2=(si2+1)%SH2.length;start2()};
 $('#hn2').onclick=()=>{if(!D.done){D.hint=true;draw2()}};
 $('#rs2').onclick=start2;
