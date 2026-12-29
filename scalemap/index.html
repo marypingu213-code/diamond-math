@@ -17,7 +17,13 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(22px,4vw,46px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+.wrap{max-width:none;margin:0 auto}
+/* big TVs: scale the whole page up so it reads from the back of the room */
+@media(min-width:1700px){html{zoom:1.25}}
+@media(min-width:2200px){html{zoom:1.6}}
+@media(min-width:3000px){html{zoom:2.2}}
+/* tablets / touch: bigger targets */
+@media(pointer:coarse){button{min-height:52px;font-size:18px;padding:10px 18px}.tabs a{min-height:52px;padding:13px 20px;font-size:18px}.qs input{min-height:50px;font-size:22px}}
 header{background:var(--band);color:#fff;padding-block:22px 0}
 header h1{margin:0;font-weight:900;font-size:clamp(28px,5vw,44px);line-height:1.15}
 header p{margin:6px 0 16px;opacity:.92}
@@ -95,7 +101,8 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
 .ckeys button.op{background:light-dark(#dce6fb,#203058);color:var(--sign)}
 .ckeys button.ceq{background:var(--sign);color:#fff}
 .ckeys button.cl{background:light-dark(#fde2e2,#3a1f1f);color:var(--bad)}
-@media(max-width:860px){.cols,.draw2{grid-template-columns:minmax(0,1fr)}.reps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.draw2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.reps{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
 </style>
 </head>
@@ -168,7 +175,7 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
   <div class="panel fig">
    <label class="rg" for="len3">圖上長度：<span id="lv3" class="num"></span> 公分</label>
    <input type="range" id="len3" min="1" max="10" step="0.5" value="3">
-   <svg id="fg3" role="img" aria-label="尺和比例尺"></svg>
+   <svg id="fg3" role="img" aria-label="尺和比例尺" style="max-height:46vh"></svg>
    <p class="info" id="inf3" aria-live="polite"></p>
   </div>
  </div></div>
@@ -398,7 +405,8 @@ function showArea(){const a1=area(D.P),a2=area(D.got),kk=k2<1?`${kH(k2)} × ${kH
  const el=$('#ar2');el.innerHTML=`<h3>比一比面積</h3><p class="key"><span class="ta">甲圖</span>面積 ＝ ${fmtN(a1)} 格，<span class="tb">乙圖</span>面積 ＝ ${fmtN(a2)} 格。</p><p class="key">邊長變成 ${kH(k2)} 倍，面積變成 <b>${kk} 倍</b>（不是 ${kH(k2)} 倍喔！）</p>`;el.classList.add('show')}
 /* same square size on both sheets */
 function size2(){const a=$('#ga2'),b=$('#gb2'),wa=a.parentNode.clientWidth-36,wb=b.parentNode.clientWidth-36;if(wa<=0||wb<=0)return;
- const c=Math.min(40,wa/+a.dataset.c,wb/+b.dataset.c);a.style.width=(+a.dataset.c*c)+'px';b.style.width=(+b.dataset.c*c)+'px'}
+ const vh=(window.innerHeight/(parseFloat(getComputedStyle(document.documentElement).zoom)||1))*.62,ra=+a.getAttribute('viewBox').split(' ')[3]/40,rb=+b.getAttribute('viewBox').split(' ')[3]/40;
+ const c=Math.max(18,Math.min(72,wa/+a.dataset.c,wb/+b.dataset.c,vh/Math.max(ra,rb)));a.style.width=(+a.dataset.c*c)+'px';b.style.width=(+b.dataset.c*c)+'px'}
 new ResizeObserver(size2).observe($('.draw2'));
 $('#nx2').onclick=()=>{si2=(si2+1)%SH2.length;start2()};
 $('#hn2').onclick=()=>{if(!D.done){D.hint=true;draw2()}};
