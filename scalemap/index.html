@@ -22,6 +22,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC"
 @media(min-width:1700px){html{zoom:1.25}}
 @media(min-width:2200px){html{zoom:1.6}}
 @media(min-width:3000px){html{zoom:2.2}}
+/* landscape TV / tablet: questions in two columns so the figure keeps more height */
+@media(min-width:1000px) and (orientation:landscape){#qs1{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}#qp1 .fb:empty{display:none}}
 /* tablets / touch: bigger targets */
 @media(pointer:coarse){button{min-height:52px;font-size:18px;padding:10px 18px}.tabs a{min-height:52px;padding:13px 20px;font-size:18px}.qs input{min-height:50px;font-size:22px}}
 header{background:var(--band);color:#fff;padding-block:22px 0}
@@ -127,7 +129,7 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
   <div class="chips"><button type="button" class="pri" id="swap1">換圖</button></div>
   <p class="lead" id="intro1"></p>
   <div class="panel fig"><svg id="fg1" role="img" aria-label="兩個圖形" style="max-height:62vh"></svg></div>
-  <div class="panel soft" style="margin-top:18px">
+  <div class="panel soft" id="qp1" style="margin-top:18px">
    <h3>看圖填填看</h3>
    <p style="margin:0 0 10px;color:var(--mute)">點一下空格，圖上會閃出要比的兩個數字和提示。也可以點圖上的<b>頂點</b>、<b>邊</b>或<b>角</b>，看它的對應部分。</p>
    <ol class="qs" id="qs1"></ol>
@@ -302,6 +304,14 @@ function figInfo(Q){const n=Q.length;
  return{ang,side}}
 function sector(g,R){const{a,uu,vv,cr}=g,s0=[a[0]+uu[0]*R,a[1]+uu[1]*R],e0=[a[0]+vv[0]*R,a[1]+vv[1]*R];return`M${a[0]} ${a[1]} L${s0[0]} ${s0[1]} A${R} ${R} 0 0 ${cr>0?1:0} ${e0[0]} ${e0[1]} Z`}
 function rmark(g){const{a,uu,vv}=g,d=13,p1=[a[0]+uu[0]*d,a[1]+uu[1]*d],p2=[p1[0]+vv[0]*d,p1[1]+vv[1]*d],p3=[a[0]+vv[0]*d,a[1]+vv[1]*d];return`M${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]} L${p3[0]} ${p3[1]}`}
+/* big landscape screens (TV): shrink the figure so it and the questions fit on one screen */
+function fit1(){const f=$('#fg1'),q=$('#qp1');if(!f||!q||!f.closest('section').offsetParent)return;
+ if(window.innerWidth<1000||window.innerWidth<window.innerHeight){f.style.maxHeight='62vh';return}
+ for(let t=0;t<3;t++){const fp=f.parentNode.getBoundingClientRect(),qb=q.getBoundingClientRect(),h=f.getBoundingClientRect().height,sc=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+  const over=(qb.bottom-fp.top)-(window.innerHeight-16);if(Math.abs(over)<4)break;
+  f.style.maxHeight=Math.max(200,(h-over)/sc)+'px'}}
+new ResizeObserver(fit1).observe(document.body);
+$('#qs1').addEventListener('focusin',()=>{if(window.innerWidth>=1000&&window.innerWidth>window.innerHeight)setTimeout(()=>$('#fg1').parentNode.scrollIntoView({block:'start',behavior:'smooth'}),30)});
 function render1(){G1=geo1();const{S,n,QA,QB,W,H}=G1;let h='';
  const hs=hl&&(hl.t==='s'?hl.i:hl.t==='q'&&S.qs[hl.i].h.s!=null?S.qs[hl.i].h.s:null),ha=hl&&(hl.t==='a'?hl.i:hl.t==='q'&&S.qs[hl.i].h.a!=null?S.qs[hl.i].h.a:null),hv=hl&&hl.t==='v'?hl.i:null;
  const one=(Q,L,sl,al,fill,title,isB)=>{const F=figInfo(Q);let g='';
