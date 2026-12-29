@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>放大圖、縮圖與比例尺</title>
-<meta name="claude:search" content="六年級數學「放大圖、縮圖與比例尺」互動教學頁。放大圖和縮圖：課本式的兩組圖形（標出邊長與角度），點頂點、邊、角會閃出對應部分；點空格作答時閃出要比較的兩個邊長並出現「12 × (　) ＝ 4」這類提示，附生活情境隨堂測驗。9-2 繪製放大圖和縮圖：在方格紙上一點一點畫出放大圖或縮圖，有每一步的格數提示，完成後比較面積倍數。9-3 比例尺：比、比值、圖示三種表示法，拉動圖上長度看實際長度，附計算機與隨堂測驗。">
+<meta name="claude:search" content="六年級數學「放大圖、縮圖與比例尺」互動教學頁。放大圖和縮圖：課本式的放大圖、縮圖（標出整數邊長與角度），按「換圖」換下一組；點頂點、邊、角會慢慢閃出對應部分，點邊會拉線顯示「2 × 2 ＝ 4」的關係；點空格作答時閃出要比較的兩個邊長並出現提示。9-2 繪製放大圖和縮圖：在方格紙上一點一點畫出放大圖或縮圖，有每一步的格數提示，完成後比較面積倍數。9-3 比例尺：比、比值、圖示三種表示法，拉動圖上長度看實際長度，附計算機與隨堂測驗。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -61,7 +61,7 @@ table.pairs td.on{background:color-mix(in srgb,var(--pc) 18%,var(--card));outlin
 .score{float:right;color:var(--mute);font-weight:700}
 .hint{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:var(--soft);font-weight:700;font-size:18px;line-height:1.6}
 .hint.ok{color:var(--ok)}.hint.bad{color:var(--bad)}
-.fl{animation:fl .55s ease-in-out 5}
+.fl{animation:fl 1.1s ease-in-out 4}
 @keyframes fl{50%{opacity:.2}}
 .qs{margin:0;padding-left:1.5em;display:grid;gap:12px;font-size:19px;font-weight:700}
 .qs li{padding:6px 8px;border-radius:10px;line-height:2}
@@ -115,28 +115,15 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
   </div>
  </div></div>
  <div class="band"><div class="wrap">
-  <div class="chips" id="set1"></div>
+  <div class="chips"><button type="button" class="pri" id="swap1">換圖</button></div>
   <p class="lead" id="intro1"></p>
-  <div class="cols">
-   <div class="panel fig"><svg id="fg1" role="img" aria-label="兩個圖形"></svg><p class="info" id="inf1" aria-live="polite"></p></div>
-   <div class="panel">
-    <h3>看圖填填看</h3>
-    <p style="margin:0 0 10px;color:var(--mute)">點一下空格，圖上會閃出要比的兩個數字和提示。<br>也可以點圖上的<b>頂點</b>、<b>邊</b>或<b>角</b>，看它的對應部分。</p>
-    <ol class="qs" id="qs1"></ol>
-    <p class="fb" id="fbs1" aria-live="polite"></p>
-    <button type="button" id="nxs1" class="pri" hidden>下一組圖形</button>
-   </div>
-  </div>
- </div></div>
- <div class="band soft"><div class="wrap">
-  <div class="panel">
-   <span class="score num" id="sc1">0 / 0</span>
-   <h2>隨堂測驗</h2>
-   <div class="chips" id="ty1"></div>
-   <div class="qtext" id="q1"></div>
-   <form class="ans" id="f1"><input id="in1" inputmode="decimal" autocomplete="off" aria-label="答案"><span id="u1" style="font-weight:700"></span><button class="pri" type="submit">檢查</button><button type="button" id="nx1">下一題</button></form>
-   <p style="margin:8px 0 0;color:var(--mute);font-size:14px">分數可以這樣輸入：1/2</p>
-   <div class="fb" id="fb1" aria-live="polite"></div>
+  <div class="panel fig"><svg id="fg1" role="img" aria-label="兩個圖形" style="max-height:62vh"></svg></div>
+  <div class="panel soft" style="margin-top:18px">
+   <h3>看圖填填看</h3>
+   <p style="margin:0 0 10px;color:var(--mute)">點一下空格，圖上會閃出要比的兩個數字和提示。也可以點圖上的<b>頂點</b>、<b>邊</b>或<b>角</b>，看它的對應部分。</p>
+   <ol class="qs" id="qs1"></ol>
+   <p class="fb" id="fbs1" aria-live="polite"></p>
+   <button type="button" id="nxs1" class="pri" hidden>換下一個圖</button>
   </div>
  </div></div>
 </section>
@@ -224,16 +211,19 @@ addEventListener('hashchange',route);route();
 /* textbook-style pairs: pts = figure A (y up); figure B = A × k; same scale for both */
 const SETS=[
  {n:'甲圖和乙圖',lab:{A:{0:[48,30],1:[44,12]}},intro:'乙圖是甲圖的放大圖。（單位：公分）',tA:'甲',tB:'乙',LA:'ABCD',LB:'EFGH',k:2,
-  pts:[[0,0],[-.613,-.514],[2,-2],[2,0]],sA:{0:'0.8',1:'3',2:'2',3:'2'},sB:{0:'1.6',1:'6',2:'4',3:'4'},aA:{0:140,1:70,2:60,3:'r'},aB:{0:140,1:70,2:60,3:'r'},deg:[140,70,60,90],
+  pts:[[0,0],[-.613,-.514],[2,-2],[2,0]],sA:{1:'3',2:'2',3:'2'},sB:{1:'6',2:'4',3:'4'},aA:{0:140,1:70,2:60,3:'r'},aB:{0:140,1:70,2:60,3:'r'},deg:[140,70,60,90],
   qs:[{pre:'乙圖是甲圖的',post:'倍放大圖。',a:2,h:{s:3,t:'2 × (　) ＝ 4'}},{pre:'甲圖是乙圖的',post:'倍縮圖。',a:.5,h:{s:3,t:'4 × (　) ＝ 2'}},{pre:'∠H ＝',post:'度。',a:90,h:{a:3,t:'∠D 是直角，對應角一樣大'}}]},
  {n:'丙圖和丁圖',intro:'丁圖是丙圖的縮圖。',tA:'丙',tB:'丁',LA:'ABCDE',LB:'FGHIJ',k:.5,
   pts:[[0,0],[-16.314,-7.607],[-6.079,-13.565],[5.921,-13.607],[16.314,-7.607]],sA:{0:'18cm',3:'12cm',4:'18cm'},sB:{0:'9cm',2:'6cm'},aA:{0:130,4:55},aB:{2:150},deg:[130,55,150,150,55],
   qs:[{pre:'丁圖是丙圖的',post:'倍縮圖。',a:.5,h:{s:0,t:'18 × (　) ＝ 9'}},{pre:'CD ＝',post:'公分。',a:12,h:{s:2,t:'丙是丁的 2 倍：6 × 2 ＝ (　)'}},{pre:'IJ ＝',post:'公分。',a:6,h:{s:3,t:'12 × ½ ＝ (　)'}},{pre:'∠C ＝',post:'度。',a:150,h:{a:2,t:'∠C 和 ∠H 是對應角，一樣大'}}]},
+ {n:'三角形',intro:'乙圖是甲圖的放大圖。（單位：公分）',tA:'甲',tB:'乙',LA:'ABC',LB:'DEF',k:2,
+  pts:[[0,3],[0,0],[4,0]],sA:{0:'3',1:'4',2:'5'},sB:{0:'6',1:'8'},aA:{0:53,1:'r',2:37},aB:{1:'r'},deg:[53,90,37],
+  qs:[{pre:'乙圖是甲圖的',post:'倍放大圖。',a:2,h:{s:1,t:'4 × (　) ＝ 8'}},{pre:'FD ＝',post:'公分。',a:10,h:{s:2,t:'5 × 2 ＝ (　)'}},{pre:'∠F ＝',post:'度。',a:37,h:{a:2,t:'∠F 和 ∠C 是對應角，一樣大'}},{pre:'∠D ＝',post:'度。',a:53,h:{a:0,t:'∠D 和 ∠A 是對應角，一樣大'}}]},
  {n:'兩個梯形',intro:'梯形 EFGH 是梯形 ABCD 的縮圖，看圖填填看。',tA:'梯形 ABCD',tB:'梯形 EFGH',LA:'ABCD',LB:'EFGH',k:1/3,
   pts:[[6,10.392],[0,0],[15,0],[15,10.392]],sA:{0:'12cm'},sB:{0:'4cm',3:'3cm'},aA:{1:60,2:'r',3:'r'},aB:{0:120,2:'r',3:'r'},deg:[120,60,90,90],
   qs:[{pre:'梯形 EFGH 是梯形 ABCD 的',post:'倍縮圖。',a:1/3,h:{s:0,t:'12 × (　) ＝ 4'}},{pre:'AD ＝',post:'公分。',a:9,h:{s:3,t:'ABCD 是 EFGH 的 3 倍：3 × 3 ＝ (　)'}},{pre:'∠F ＝',post:'度。',a:60,h:{a:1,t:'∠F 和 ∠B 是對應角，一樣大'}},{pre:'∠A ＝',post:'度。',a:120,h:{a:0,t:'∠A 和 ∠E 是對應角，一樣大'}}]}];
 let si1=0,hl=null,G1;
-chips($('#set1'),Object.fromEntries(SETS.map((x,i)=>[i,x.n])),'0',k=>{si1=+k;start1()});
+$('#swap1').onclick=()=>{si1=(si1+1)%SETS.length;start1()};
 function start1(){const S=SETS[si1];hl=null;$('#intro1').textContent=S.intro;
  $('#qs1').innerHTML=S.qs.map((q,i)=>`<li data-q="${i}"><span>${q.pre}</span><span class="paren">（<input data-q="${i}" inputmode="decimal" autocomplete="off" aria-label="${q.pre}">）</span><span>${q.post}</span><span class="mk"></span><small class="qh"></small></li>`).join('');
  $('#fbs1').textContent='';$('#nxs1').hidden=true;render1()}
@@ -250,7 +240,7 @@ function figInfo(Q){const n=Q.length,cx=Q.reduce((a,q)=>a+q[0],0)/n,cy=Q.reduce(
   const uu=[u[0]/lu,u[1]/lu],vv=[v[0]/lv,v[1]/lv];let bi=[uu[0]+vv[0],uu[1]+vv[1]];const lb=Math.hypot(...bi)||1;bi=[bi[0]/lb,bi[1]/lb];
   const r=Math.max(14,Math.min(26,.3*Math.min(lu,lv)));return{a,uu,vv,bi,r,cr:u[0]*v[1]-u[1]*v[0]}};
  const side=i=>{const a=Q[i],b=Q[(i+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];let nx=-(b[1]-a[1]),ny=b[0]-a[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;if((m[0]-cx)*nx+(m[1]-cy)*ny<0){nx=-nx;ny=-ny}
-  return{a,b,m,lp:[m[0]+nx*24,m[1]+ny*24+8]}};
+  return{a,b,m,ny,lp:[m[0]+nx*24,m[1]+ny*24+8]}};
  return{ang,side}}
 function sector(g,R){const{a,uu,vv,cr}=g,s0=[a[0]+uu[0]*R,a[1]+uu[1]*R],e0=[a[0]+vv[0]*R,a[1]+vv[1]*R];return`M${a[0]} ${a[1]} L${s0[0]} ${s0[1]} A${R} ${R} 0 0 ${cr>0?1:0} ${e0[0]} ${e0[1]} Z`}
 function rmark(g){const{a,uu,vv}=g,d=13,p1=[a[0]+uu[0]*d,a[1]+uu[1]*d],p2=[p1[0]+vv[0]*d,p1[1]+vv[1]*d],p3=[a[0]+vv[0]*d,a[1]+vv[1]*d];return`M${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]} L${p3[0]} ${p3[1]}`}
@@ -274,15 +264,19 @@ function render1(){G1=geo1();const{S,n,QA,QB,W,H}=G1;let h='';
  const fa=one(QA,S.LA,S.sA,S.aA,'var(--ga)',S.tA,false),fb=one(QB,S.LB,S.sB,S.aB,'var(--gb)',S.tB,true);h+=fa.g+fb.g;
  /* relationship hint between the two numbers */
  let info='點一個頂點、一條邊或一個角看看。';
- if(hl&&hl.t==='q'){const q=S.qs[hl.i];
-  if(q.h.s!=null){const p1=fa.F.side(q.h.s).lp,p2=fb.F.side(q.h.s).lp,up=(p1[1]+p2[1])/2<(G1.top+G1.bot)/2,yy=up?G1.top-96:G1.bot+56,c=COL[q.h.s%6];
-   h+=`<path class="fl" d="M${p1[0]} ${p1[1]+(up?-22:8)} L${p1[0]} ${yy} L${p2[0]} ${yy} L${p2[0]} ${p2[1]+(up?-22:8)}" fill="none" stroke="${c}" stroke-width="3"/>`;
-   const tw=[...q.h.t].reduce((w,ch)=>w+(ch.charCodeAt(0)>255?23:13),36),mx=Math.min(Math.max((p1[0]+p2[0])/2,tw/2+4),G1.W-tw/2-4);h+=`<rect x="${mx-tw/2}" y="${yy-(up?42:-4)}" width="${tw}" height="40" rx="12" fill="var(--card)" stroke="${c}" stroke-width="3"/><text x="${mx}" y="${yy+(up?-14:32)}" text-anchor="middle" font-size="23" fill="${c}">${q.h.t}</text>`}
-  info=`提示：${q.h.t}`}
+ const num=t=>t==null?null:parseFloat(t),KC=k=>k===.5?'½':Math.abs(k-1/3)<1e-9?'⅓':String(k);
+ const link=(i,t)=>{const s1=fa.F.side(i),s2=fb.F.side(i),p1=s1.lp,p2=s2.lp,up=(s1.ny+s2.ny)/2<.3,yy=up?G1.top-96:G1.bot+56,c=COL[i%6],e2=p2[1]+(up?-28:12);
+  h+=`<defs><marker id="ah1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker></defs>`;
+  h+=`<path class="fl" d="M${p1[0]} ${p1[1]+(up?-26:10)} L${p1[0]} ${yy} L${p2[0]} ${yy} L${p2[0]} ${e2}" fill="none" stroke="${c}" stroke-width="3.5" marker-end="url(#ah1)"/>`;
+  const tw=[...t].reduce((w,ch)=>w+(ch.charCodeAt(0)>255?23:13),36),mx=Math.min(Math.max((p1[0]+p2[0])/2,tw/2+4),G1.W-tw/2-4);
+  h+=`<rect x="${mx-tw/2}" y="${yy-(up?42:-4)}" width="${tw}" height="40" rx="12" fill="var(--card)" stroke="${c}" stroke-width="3"/><text x="${mx}" y="${yy+(up?-14:32)}" text-anchor="middle" font-size="23" fill="${c}">${t}</text>`};
+ if(hl&&hl.t==='q'){const q=S.qs[hl.i];if(q.h.s!=null)link(q.h.s,q.h.t)}
+ if(hl&&hl.t==='s'){const i=hl.i,a1=num(S.sA[i]),b1=num(S.sB[i]),k=S.k;
+  link(i,a1!=null&&b1!=null?`${a1} × ${KC(k)} ＝ ${b1}`:a1!=null?`${a1} × ${KC(k)} ＝ (　)`:b1!=null?`(　) × ${KC(k)} ＝ ${b1}`:'對應邊')}
  if(hl&&hl.t==='v')info=`點 ${S.LA[hl.i]} 的對應點是點 ${S.LB[hl.i]}。`;
  if(hl&&hl.t==='s'){const i=hl.i,A=S.LA[i]+S.LA[(i+1)%n],B=S.LB[i]+S.LB[(i+1)%n];info=`${A} 的對應邊是 ${B}。`+(S.sA[i]&&S.sB[i]?`${A} ＝ ${S.sA[i]}，${B} ＝ ${S.sB[i]}。`:'')}
  if(hl&&hl.t==='a')info=`∠${S.LA[hl.i]} 的對應角是 ∠${S.LB[hl.i]}，對應角一樣大。`;
- const svg=$('#fg1');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;$('#inf1').textContent=info;
+ const svg=$('#fg1');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
  document.querySelectorAll('#qs1 li').forEach(li=>{const on=!!(hl&&hl.t==='q'&&+li.dataset.q===hl.i);li.classList.toggle('on',on);li.querySelector('.qh').textContent=on?'提示：'+S.qs[hl.i].h.t:''})}
 $('#fg1').addEventListener('click',e=>{const t=e.target.closest('[data-v],[data-s],[data-a]');if(!t)return;
  const n=t.dataset.v!=null?{t:'v',i:+t.dataset.v}:t.dataset.s!=null?{t:'s',i:+t.dataset.s}:{t:'a',i:+t.dataset.a};hl=n;render1()});
@@ -294,31 +288,8 @@ function check1(inp){const S=SETS[si1],q=S.qs[+inp.dataset.q],v=parseN(inp.value
  else{shake(inp);mk.textContent='再想想';mk.className='mk bad'}}
 $('#qs1').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();check1(e.target)}});
 $('#qs1').addEventListener('change',e=>{if(e.target.matches('input'))check1(e.target)});
-$('#nxs1').onclick=()=>{si1=(si1+1)%SETS.length;$('#set1').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===si1));start1()};
+$('#nxs1').onclick=()=>{si1=(si1+1)%SETS.length;start1()};
 start1();
-
-/* quiz 9-1 */
-const T1={all:'全部',side:'求邊長',times:'求倍數',angle:'對應角',back:'放大↔縮圖'};let ty1='all',Q1,sc1=[0,0],done1=false;
-chips($('#ty1'),T1,'all',k=>{ty1=k;next1()});
-function genQ1(t){if(t==='all')t=pick(['side','side','times','angle','back']);
- if(t==='side'){const c=pick([
-  ()=>{const k=pick([2,3,4]),L=ri(2,8);return{q:`一張照片長 ${L} 公分。把照片放大成 ${k} 倍，放大後的長是多少公分？`,a:L*k,u:'公分',why:`放大 ${k} 倍：${L} × ${k} ＝ ${L*k}`}},
-  ()=>{const L=ri(2,12)*2;return{q:`用影印機把一張長 ${L} 公分的圖，縮小成 ½ 倍。縮小後的長是多少公分？`,a:L/2,u:'公分',why:`縮小成 ½ 倍：${L} × ½ ＝ ${L} ÷ 2 ＝ ${L/2}`}},
-  ()=>{const k=pick([2,3]),L=ri(2,9);return{q:`乙圖是甲圖的 ${k} 倍放大圖。甲圖的 AB 長 ${L} 公分，乙圖的對應邊 DE 長多少公分？`,a:L*k,u:'公分',why:`對應邊放大 ${k} 倍：${L} × ${k} ＝ ${L*k}`}}])();return c}
- if(t==='times'){const k=pick([2,3,4,5]),L=ri(2,9);return pick([
-  {q:`甲圖的邊 BC 長 ${L} 公分，乙圖的對應邊 EF 長 ${L*k} 公分。乙圖是甲圖的幾倍放大圖？`,a:k,u:'倍',why:`${L*k} ÷ ${L} ＝ ${k}，乙圖是甲圖的 ${k} 倍放大圖`},
-  {q:`小明的手機照片寬 ${L} 公分，印出來的放大照片寬 ${L*k} 公分。放大照片是原來的幾倍？`,a:k,u:'倍',why:`${L*k} ÷ ${L} ＝ ${k}`}])}
- if(t==='angle'){const k=pick([2,3]),d=pick([30,35,40,45,50,55,60,65,70,75,80]);return pick([
-  {q:`乙圖是甲圖的 ${k} 倍放大圖。甲圖的 ∠B 是 ${d} 度，乙圖的對應角 ∠E 是幾度？`,a:d,u:'度',why:`放大圖的對應角一樣大，角度不會變，還是 ${d} 度`},
-  {q:`把一個三角形縮小成 ½ 倍。原來的三角形有一個角是 ${d} 度，縮小後它的對應角是幾度？`,a:d,u:'度',why:`縮圖的對應角一樣大，還是 ${d} 度`}])}
- const k=pick([2,3,4]);return pick([
-  {q:`乙圖是甲圖的 ${k} 倍放大圖，甲圖是乙圖的幾倍縮圖？`,a:1/k,u:'倍',why:`反過來說，甲圖是乙圖的 1/${k} 倍縮圖`},
-  {q:`甲圖是乙圖的 1/${k} 倍縮圖，乙圖是甲圖的幾倍放大圖？`,a:k,u:'倍',why:`反過來說，乙圖是甲圖的 ${k} 倍放大圖`}])}
-function next1(){Q1=genQ1(ty1);done1=false;$('#q1').textContent=Q1.q;$('#u1').textContent=Q1.u;$('#in1').value='';$('#in1').classList.remove('warn');$('#fb1').textContent='';$('#fb1').className='fb'}
-$('#f1').onsubmit=e=>{e.preventDefault();const v=parseN($('#in1').value),fb=$('#fb1');if(v==null){fb.className='fb bad';fb.textContent='請輸入數字';return}
- const ok=same(v,Q1.a);if(!done1){sc1[1]++;if(ok)sc1[0]++;done1=true}$('#sc1').textContent=`答對 ${sc1[0]} / ${sc1[1]}`;
- fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=(ok?'答對了！':'還不對喔，再想一想。')+`<small>${Q1.why}</small>`;if(!ok)shake($('#in1'))};
-$('#nx1').onclick=next1;next1();
 
 /* ================= 9-2 繪製 ================= */
 const SH2=[[[0,0],[3,0],[0,2]],[[0,0],[3,0],[3,2],[0,2]],[[0,0],[4,0],[3,2],[1,2]],[[0,0],[3,0],[3,1],[1,1],[1,3],[0,3]],[[0,0],[3,0],[4,2],[1,2]],[[0,0],[2,0],[2,1],[3,1],[3,3],[0,3]]];
