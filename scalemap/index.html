@@ -88,6 +88,17 @@ table.pairs td.on{background:color-mix(in srgb,var(--pc) 18%,var(--card));outlin
 .gl{font-weight:900;font-size:18px;margin:0 0 6px}
 .area{margin-top:12px;display:none}
 .area.show{display:block}
+.p3g{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.p3m{display:grid;gap:16px;min-width:0}.p3m>*{margin:0}
+.p3g .calc{position:sticky;top:12px}
+@media(max-width:860px){.p3g{grid-template-columns:minmax(0,1fr)}.p3g .calc{position:static}}
+@media(min-width:1000px) and (orientation:landscape){
+ #p3 .band{padding-block:14px}.p3m{gap:12px}
+ #p3 .fig{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center;padding-block:10px}
+ #p3 .fig label.rg{margin:0}#p3 .fig svg,#p3 .fig .info{grid-column:1/-1}#p3 .fig .info{margin-top:6px;padding:6px 14px}
+ #qp3{padding-block:12px}#qp3 h2{font-size:24px;margin:0 0 6px}#qp3 .qtext{margin:4px 0 8px}#qp3 .fb:empty{display:none}
+ .p3g .calc{padding:10px}.p3g .ckeys button{min-height:44px}.p3g .cdisp{padding-block:6px}}
+@media(min-width:1000px) and (orientation:landscape){.rep{padding:6px 12px}.rep .v{min-height:40px;line-height:1.15}.reps .rep b{font-size:15px}}
 .reps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .rep{border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
 .rep b{display:block;color:var(--sign);font-size:16px}
@@ -167,7 +178,7 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
    <p class="key" style="font-weight:400">比例尺有三種表示方法：<b>比</b>、<b>比值</b>、<b>圖示</b>。　記得：<b>1 公尺 ＝ 100 公分</b></p>
   </div>
  </div></div>
- <div class="band"><div class="wrap">
+ <div class="band"><div class="wrap p3g"><div class="p3m">
   <div class="chips" id="n3"></div>
   <div class="reps">
    <div class="rep"><b>比</b><div class="v num" id="rp1"></div></div>
@@ -180,9 +191,7 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
    <svg id="fg3" role="img" aria-label="尺和比例尺" style="max-height:46vh"></svg>
    <p class="info" id="inf3" aria-live="polite"></p>
   </div>
- </div></div>
- <div class="band soft"><div class="wrap cols">
-  <div class="panel">
+  <div class="panel soft" id="qp3">
    <span class="score num" id="sc3">0 / 0</span>
    <h2>隨堂測驗</h2>
    <div class="chips" id="ty3"></div>
@@ -190,6 +199,7 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
    <div id="qf3"></div>
    <form class="ans" id="f3"><input id="in3" inputmode="decimal" autocomplete="off" aria-label="答案"><span id="u3" style="font-weight:700"></span><button class="pri" type="submit">檢查</button><button type="button" id="nx3">下一題</button></form>
    <div class="fb" id="fb3" aria-live="polite"></div>
+  </div>
   </div>
   <div class="calc" id="calc3" aria-label="計算機">
    <div class="cdisp"><div class="cexp"></div><div class="cres num">0</div></div>
@@ -305,6 +315,13 @@ function figInfo(Q){const n=Q.length;
 function sector(g,R){const{a,uu,vv,cr}=g,s0=[a[0]+uu[0]*R,a[1]+uu[1]*R],e0=[a[0]+vv[0]*R,a[1]+vv[1]*R];return`M${a[0]} ${a[1]} L${s0[0]} ${s0[1]} A${R} ${R} 0 0 ${cr>0?1:0} ${e0[0]} ${e0[1]} Z`}
 function rmark(g){const{a,uu,vv}=g,d=13,p1=[a[0]+uu[0]*d,a[1]+uu[1]*d],p2=[p1[0]+vv[0]*d,p1[1]+vv[1]*d],p3=[a[0]+vv[0]*d,a[1]+vv[1]*d];return`M${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]} L${p3[0]} ${p3[1]}`}
 /* big landscape screens (TV): shrink the figure so it and the questions fit on one screen */
+function fitTo(f,top,bot,def){if(!f||!f.closest('section').offsetParent)return;
+ if(window.innerWidth<1000||window.innerWidth<window.innerHeight){f.style.maxHeight=def;return}
+ const sc=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+ for(let t=0;t<3;t++){const h=f.getBoundingClientRect().height,over=(bot.getBoundingClientRect().bottom-top.getBoundingClientRect().top)-(window.innerHeight-16);if(Math.abs(over)<4)break;f.style.maxHeight=Math.max(160,(h-over)/sc)+'px'}}
+function fit3(){fitTo($('#fg3'),$('#n3'),$('#qp3'),'46vh')}
+new ResizeObserver(fit3).observe(document.body);
+$('#in3').addEventListener('focus',()=>{if(window.innerWidth>=1000&&window.innerWidth>window.innerHeight)setTimeout(()=>$('#n3').scrollIntoView({block:'start',behavior:'smooth'}),30)});
 function fit1(){const f=$('#fg1'),q=$('#qp1');if(!f||!q||!f.closest('section').offsetParent)return;
  if(window.innerWidth<1000||window.innerWidth<window.innerHeight){f.style.maxHeight='62vh';return}
  for(let t=0;t<3;t++){const fp=f.parentNode.getBoundingClientRect(),qb=q.getBoundingClientRect(),h=f.getBoundingClientRect().height,sc=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
