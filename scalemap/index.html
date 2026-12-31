@@ -102,9 +102,10 @@ table.pairs td.on{background:color-mix(in srgb,var(--pc) 18%,var(--card));outlin
  #p3 .fig{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center;padding-block:10px}
  #p3 .fig label.rg{margin:0}#p3 .fig svg,#p3 .fig .info{grid-column:1/-1}#p3 .fig .info{margin-top:6px;padding:6px 14px}
  #qp3{padding-block:12px}#qp3 h2{font-size:24px;margin:0 0 6px}#qp3 .qtext{margin:4px 0 8px}#qp3 .fb:empty{display:none}
- .p3g .calc{padding:10px}.p3g .ckeys button{min-height:44px}.p3g .cdisp{padding-block:6px}}
+ .p3g .calc{padding:10px}.p3g .ckeys{gap:6px}.p3g .ckeys button{min-height:40px;font-size:20px}.p3g .cdisp{padding-block:4px;margin-bottom:8px;min-height:0}.p3g .cres{font-size:28px}.p3g .cexp{min-height:16px;font-size:14px}}
 @media(min-width:1000px) and (orientation:landscape){.rep{padding:6px 12px}.rep .v{min-height:40px;line-height:1.15}.reps .rep b{font-size:15px}}
-.reps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.p3g{margin-top:16px}.rep .v svg{zoom:1.25}
+.reps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .rep{border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
 .rep b{display:block;color:var(--sign);font-size:16px}
 .rep .v{font-size:clamp(24px,3.4vw,32px);font-weight:700;line-height:1.3;min-height:52px;display:grid;place-items:center}
@@ -120,7 +121,7 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
 .ckeys button.ceq{background:var(--sign);color:#fff}
 .ckeys button.cl{background:light-dark(#fde2e2,#3a1f1f);color:var(--bad)}
 @media(max-width:600px){.draw2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.reps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.reps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
 </style>
 </head>
@@ -183,12 +184,13 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
    <p class="key" style="font-weight:400">比例尺有三種表示方法：<b>比</b>、<b>比值</b>、<b>圖示</b>。　記得：<b>1 公尺 ＝ 100 公分</b></p>
   </div>
  </div></div>
- <div class="band"><div class="wrap p3g"><div class="p3m">
+ <div class="band"><div class="wrap"><div class="p3m">
   <div class="chips" id="n3"></div>
   <div class="reps">
    <div class="rep"><b>比</b><div class="v num" id="rp1"></div></div>
    <div class="rep"><b>比值</b><div class="v num" id="rp2"></div></div>
-   <div class="rep"><b>圖示</b><div class="v" id="rp3"></div></div>
+   <div class="rep"><b>圖示（長條）</b><div class="v" id="rp3"></div></div>
+   <div class="rep"><b>圖示（線段）</b><div class="v" id="rp4"></div></div>
   </div>
   <div class="panel fig">
    <label class="rg" for="len3">圖上長度：<span id="lv3" class="num"></span> 公分</label>
@@ -196,6 +198,8 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
    <svg id="fg3" role="img" aria-label="尺和比例尺" style="max-height:46vh"></svg>
    <p class="info" id="inf3" aria-live="polite"></p>
   </div>
+  </div>
+  <div class="p3g"><div class="p3m">
   <div class="panel soft" id="qp3">
    <span class="score num" id="sc3">0 / 0</span>
    <h2>隨堂測驗</h2>
@@ -211,6 +215,7 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
   <div class="p3side"><div class="calc" id="calc3" aria-label="計算機">
    <div class="cdisp"><div class="cexp"></div><div class="cres num">0</div></div>
    <div class="ckeys"></div>
+  </div>
   </div>
   </div>
  </div></div>
@@ -333,7 +338,7 @@ function fit3(){const f=$('#fg3'),h=$('#hs3');if(!f||!f.closest('section').offse
  const tgt=wide3()?$('.p3side'):$('#qp3');if(h.parentNode!==tgt)tgt.appendChild(h);
  const q=$('#qf3 svg');if(!q||!wide3())$('#qp3').style.minHeight='';if(!wide3()){f.style.maxHeight='46vh';if(q)q.style.maxHeight='';return}
  const sc=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
- for(let t=0;t<3;t++){const fh=f.getBoundingClientRect().height,qh=q?q.getBoundingClientRect().height:0,tot=$('#qp3').getBoundingClientRect().bottom-$('#n3').getBoundingClientRect().top,av=window.innerHeight-16-(tot-fh-qh);
+ for(let t=0;t<3;t++){const fh=f.getBoundingClientRect().height,qh=q?q.getBoundingClientRect().height:0,tot=Math.max($('#qp3').getBoundingClientRect().bottom,$('#calc3').getBoundingClientRect().bottom)-$('#n3').getBoundingClientRect().top,av=window.innerHeight-16-(tot-fh-qh);
   if(!q&&Math.abs(tot-(window.innerHeight-16))<4)break;
   if(!q){f.style.maxHeight=Math.max(160,av)/sc+'px';continue}
   f.style.maxHeight='46vh';$('#qp3').style.minHeight=(window.innerHeight-16)/sc+'px';const P=$('#qp3').getBoundingClientRect().height,qa=window.innerHeight-16-(P-qh);if(Math.abs(P-(window.innerHeight-16))<4)break;q.style.maxHeight=Math.max(200,qa)/sc+'px'}}
@@ -471,7 +476,7 @@ function lineSVG(N,segs=2,w=46,unit='m'){const m=N/100,f='font-family="Barlow Se
  return h+`<text x="${segs*w+6}" y="28" font-size="13" font-weight="700" fill="var(--mute)" font-family="Noto Sans TC,sans-serif">(${unit})</text></g></svg>`}
 function render3(){const x=+$('#len3').value,U=56,W=10*U+60,H=170,N=N3,m=N/100;
  $('#lv3').textContent=fmtN(x);
- $('#rp1').textContent=`1 : ${N}`;$('#rp2').innerHTML=fracH(1,N);$('#rp3').innerHTML=barSVG(N)+lineSVG(N);
+ $('#rp1').textContent=`1 : ${N}`;$('#rp2').innerHTML=fracH(1,N);$('#rp3').innerHTML=barSVG(N);$('#rp4').innerHTML=lineSVG(N);
  let h=`<g transform="translate(30,20)">`;
  h+=`<text x="0" y="-4" font-size="15" fill="var(--mute)">圖上（公分）</text>`;
  h+=`<rect x="0" y="6" width="${10*U}" height="40" rx="6" fill="light-dark(#fff4cc,#3a331a)" stroke="var(--line)"/>`;
@@ -556,7 +561,7 @@ function show3(){const S=Q3.steps[si3];tried3=false;
  $('#st3').innerHTML=Q3.steps.length>1?Q3.steps.slice(0,si3).map(x=>`<li>${x.q.replace(/（　）/,`（<b>${x.a<1&&x.a>0?'1/'+Math.round(1/x.a):fmtN(x.a)}</b>）`)} ✓</li>`).join(''):'';
  const q=$('#q3'),pre=Q3.steps.length>1?`<span class="num" style="color:var(--sign)">第 ${si3+1} / ${Q3.steps.length} 步　</span>`:'';q.innerHTML=pre+(S.qh||S.q);
  $('#u3').textContent=S.u;const f=$('#f3');f.querySelector('.pre')?.remove();if(S.pre)f.insertAdjacentHTML('afterbegin',`<span class="pre num" style="font-size:22px;font-weight:700">${S.pre}</span>`);
- $('#in3').value='';$('#fb3').textContent='';$('#fb3').className='fb';$('#hs3').hidden=true;$('#hs3').innerHTML=''}
+ $('#in3').value='';$('#fb3').textContent='';$('#fb3').className='fb';$('#hs3').hidden=true;$('#hs3').innerHTML='';requestAnimationFrame(()=>{if(typeof fit3==='function')fit3()})}
 function next3(){Q3=genQ3(ty3);si3=0;show3()}
 const hint3=()=>{const h=$('#hs3');h.innerHTML='<p style="color:var(--bad)">💡 提示</p>'+Q3.steps[si3].hint;h.hidden=false};
 $('#hn3').onclick=hint3;
