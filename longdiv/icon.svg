@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="長除法">
+ <g font-family="Arial Black,Arial,sans-serif" font-weight="900" text-anchor="middle" stroke="#1b1b1b" stroke-width="4" paint-order="stroke">
+  <text x="67" y="38" font-size="44" fill="#ff8f1f" letter-spacing="-2">21</text>
+  <text x="14" y="91" font-size="52" fill="#2f6fd6">4</text>
+  <text x="67" y="91" font-size="52" fill="#1b1b1b" letter-spacing="-2">84</text>
+ </g>
+ <path d="M33 47 H98 M33 47 Q45 70 33 96" fill="none" stroke="#1b1b1b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M33 47 H98 M33 47 Q45 70 33 96" fill="none" stroke="#e53935" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
