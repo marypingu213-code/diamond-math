@@ -645,7 +645,7 @@ function mapQ(){const v=pk([100,200,500]),[A,Bp]=two(PLW),c=ri(3,9),W=170,x1=ri(
 DMWorksheet({mount:document.getElementById('ws-mount'),key:'scalemap',accent:'#2b4fa6',
  title:'○○國小　○年○班　放大圖、縮圖與比例尺　學習單',
  intro:'有放大縮圖、方格紙畫圖、比例尺計算和用尺量的地圖題。按「換一張」換新題目，按「列印」用 A4 紙印出來。<br><b>地圖和路線圖是真實尺寸：列印時請選「實際大小（100%）」，學生用尺量才會準。</b>',
- memo:'<span style="white-space:nowrap;font-size:.92em">比例尺＝圖上長度：實際長度　　1 公里＝1000 公尺　　1 公尺＝100 公分　　1 公里＝100000 公分</span>',
+ memo:'<span style="white-space:nowrap;font-size:.92em">比例尺＝圖上長度：實際長度　　1 公里＝1<span class=\"dws-z\">000</span> 公尺　　1 公尺＝1<span class=\"dws-z\">00</span> 公分　　1 公里＝1<span class=\"dws-z\">00000</span> 公分</span>',
  types:{pair:{label:'放大圖和縮圖',gen:pairFig},grid:{label:'方格紙畫圖',gen:gridQ},calc:{label:'比例尺計算',gen:calcQ},bar:{label:'圖示比例尺',gen:barQ},route:{label:'路線圖（用尺量）',gen:routeQ},map:{label:'地圖（用尺量）',gen:mapQ}}});
 })();
 </script>
