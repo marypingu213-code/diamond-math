@@ -128,7 +128,7 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
 <header class="band" style="padding-bottom:0"><div class="wrap">
  <h1>放大圖、縮圖與比例尺</h1>
  <p>六年級數學：看懂對應點、對應邊、對應角，自己畫放大圖和縮圖，再學比例尺。　<a href="../index.html">⬅ 回數學挑戰區</a></p>
- <nav class="tabs"><a href="#enlarge" id="t1">放大圖和縮圖</a><a href="#draw" id="t2">繪製放大圖和縮圖</a><a href="#scale" id="t3">比例尺</a></nav>
+ <nav class="tabs"><a href="#enlarge" id="t1">放大圖和縮圖</a><a href="#draw" id="t2">繪製放大圖和縮圖</a><a href="#scale" id="t3">比例尺</a><a href="#ws" id="t4">學習單</a></nav>
 </div></header>
 
 <main>
@@ -215,6 +215,7 @@ input[type=range]{width:100%;accent-color:var(--sign);height:34px}
   </div>
  </div></div>
 </section>
+<section id="p4" hidden><div class="band"><div class="wrap"><div id="ws-mount"></div></div></div></section>
 </main>
 
 <script>
@@ -236,7 +237,7 @@ function chips(host,obj,cur,on){host.innerHTML=Object.entries(obj).map(([k,v])=>
  host.onclick=e=>{const b=e.target.closest('button');if(!b)return;host.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.dataset.k)}}
 
 /* ---------- tabs ---------- */
-function route(){const h=location.hash,k=h==='#draw'?2:h==='#scale'?3:1;[1,2,3].forEach(i=>{$('#p'+i).hidden=i!==k;$('#t'+i).setAttribute('aria-current',i===k)})}
+function route(){const h=location.hash,k=h==='#draw'?2:h==='#scale'?3:h==='#ws'?4:1;[1,2,3,4].forEach(i=>{$('#p'+i).hidden=i!==k;$('#t'+i).setAttribute('aria-current',i===k)})}
 addEventListener('hashchange',route);route();
 
 /* ================= 9-1 放大圖和縮圖 ================= */
@@ -583,6 +584,65 @@ $('#nx3').onclick=next3;next3();
   if(k==='='){try{const v=ev(cx);done=true;show('= '+(Number.isInteger(v)?v:+v.toFixed(4)))}catch(err){show(err===1?'不能除以 0':'算式不完整')}return}
   if(k==='.'&&/\d*\.\d*$/.test(cx.split(/[+−×÷()]/).pop()))return;
   if('+−×÷'.includes(k)&&/[+−×÷]$/.test(cx))cx=cx.slice(0,-1);cx+=k;show()}}
+</script>
+<script src="../shared/worksheet.js"></script>
+<script>
+/* ---------- 學習單：放大圖、縮圖與比例尺 ---------- */
+(function(){
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
+const T='font-family="Noto Sans TC,Barlow Semi Condensed,sans-serif" font-weight="700"',BA='#1f6fd6',BB='#e2580b',PK='#d6337a',B='<span class="dws-bl">　　</span>';
+const PLW=[['學校','🏫'],['圖書館','📚'],['公園','🌳'],['郵局','📮'],['醫院','🏥'],['車站','🚉'],['超市','🏪'],['警察局','🚓']];
+const two=a=>{a=[...a];const x=a.splice(ri(0,a.length-1),1)[0];return[x,...a.splice(ri(0,a.length-1),1)]};
+const three=a=>{a=[...a];const r=[];while(r.length<3)r.push(a.splice(ri(0,a.length-1),1)[0]);return r};
+/* 甲乙兩圖（長方形或直角三角形） */
+function pairFig(){const tri=Math.random()<.5,k=pk([2,3,.5]),a=k<1?ri(2,4)*2:ri(2,4),b=k<1?ri(1,3)*2:ri(2,3),A=a*k,Bb=b*k,U=k===3?9:14;
+ const shape=(x,y,w,h,c,lw,lh)=>{const W=w*U,H=h*U;let p=tri?`M${x} ${y} L${x} ${y+H} L${x+W} ${y+H} Z`:`M${x} ${y} h${W} v${H} h${-W} Z`;
+  return`<path d="${p}" fill="${c}" fill-opacity=".15" stroke="${c}" stroke-width="2.5"/><text x="${x+W/2}" y="${y+H+18}" text-anchor="middle" font-size="14" fill="#222" ${T}>${lw}</text><text x="${x-6}" y="${y+H/2+5}" text-anchor="end" font-size="14" fill="#222" ${T}>${lh}</text>`};
+ const w1=a*U,w2=A*U,h=Math.max(b,Bb)*U,x2=40+w1+50;
+ const ask=pk(['w','h']);
+ let h_=`<svg class="wfig" viewBox="0 0 ${x2+w2+20} ${h+48}" style="width:${Math.min(80,(x2+w2+20)/3.2)}mm;flex:none">`;
+ h_+=`<text x="40" y="14" font-size="15" fill="${BA}" ${T}>甲</text><text x="${x2}" y="14" font-size="15" fill="${BB}" ${T}>乙</text>`;
+ h_+=shape(40,20+h-b*U,a,b,BA,a,b)+shape(x2,20+h-Bb*U,A,Bb,BB,ask==='w'?'？':A,ask==='h'?'？':Bb);
+ return{html:`<div class="dws-fig" style="flex-direction:column;align-items:flex-start">${h_+'</svg>'}<div>單位：公分。乙圖是甲圖的放大圖或縮圖。<br>(1) 乙圖是甲圖的${B}倍${k>1?'放大圖':'縮圖'}。<br>(2) 乙圖的 ？ ＝${B}公分。</div></div>`,lines:[]}}
+/* 方格紙畫圖 */
+const SHW=[[[0,0],[3,0],[0,2]],[[0,0],[3,0],[3,2],[0,2]],[[0,0],[4,0],[3,2],[1,2]],[[0,0],[3,0],[3,1],[1,1],[1,3],[0,3]],[[0,0],[3,0],[4,2],[1,2]],[[0,0],[2,0],[2,1],[3,1],[3,3],[0,3]],[[0,0],[2,0],[2,2],[0,2]],[[0,0],[4,0],[2,3]]];
+function gridSVG(cols,rows,U,poly){let h=`<svg class="wfig" viewBox="0 0 ${cols*U+2} ${rows*U+2}" style="width:${cols*6}mm;flex:none"><g transform="translate(1,1)">`;
+ for(let x=0;x<=cols;x++)h+=`<line x1="${x*U}" y1="0" x2="${x*U}" y2="${rows*U}" stroke="#b9c3cc" stroke-width="1"/>`;for(let y=0;y<=rows;y++)h+=`<line x1="0" y1="${y*U}" x2="${cols*U}" y2="${y*U}" stroke="#b9c3cc" stroke-width="1"/>`;
+ if(poly)h+=`<polygon points="${poly.map(([x,y])=>`${(x+1)*U},${(rows-1-y)*U}`).join(' ')}" fill="${BA}" fill-opacity=".15" stroke="${BA}" stroke-width="2.5"/>`;return h+'</g></svg>'}
+function gridQ(){const k=pk([2,2,3,.5]),base=pk(SHW),m=k<1?2:1,P=base.map(([x,y])=>[x*m,y*m]),w=Math.max(...P.map(p=>p[0])),h=Math.max(...P.map(p=>p[1]));
+ const kk=k===3&&(w>3||h>2)?2:k,U=20,tw=Math.round(w*kk),th=Math.round(h*kk),rowsB=th+2,rowsA=h+2,rows=Math.max(rowsA,rowsB);
+ return{wide:true,lines:[],html:`<div>在右邊的方格紙上，畫出甲圖的 <b>${kk<1?'½':kk} 倍${kk<1?'縮圖':'放大圖'}</b>。<small>（看甲圖每一邊走幾格，乙圖就走「幾格 × ${kk<1?'½':kk}」）</small></div>
+  <div class="dws-fig" style="align-items:flex-start;gap:6mm;margin-top:4px"><div><div style="color:${BA}">甲圖</div>${gridSVG(w+2,rows,U,P)}</div><div><div style="color:${BB}">乙圖</div>${gridSVG(Math.max(tw+3,8),rows,U,null)}</div></div>`}}
+/* 「× 倍」箭頭樣板（給學生填） */
+function scafT(a,b,c,d){return`<svg class="wfig" viewBox="0 0 300 120" style="width:56mm;flex:none"><text x="140" y="34" text-anchor="end" font-size="24" fill="${PK}" ${T}>${a}</text><text x="152" y="34" text-anchor="middle" font-size="24" fill="${PK}" ${T}>:</text><text x="164" y="34" font-size="24" fill="${PK}" ${T}>${b}</text>
+ <text x="140" y="96" text-anchor="end" font-size="24" fill="${PK}" ${T}>${c}</text><text x="152" y="96" text-anchor="middle" font-size="24" fill="${PK}" ${T}>:</text><text x="164" y="96" font-size="24" fill="${PK}" ${T}>${d}</text>
+ <path d="M96 26 C66 34,66 80,92 88" fill="none" stroke="#c4302b" stroke-width="2.2"/><path d="M92 88 l-11 -1 M92 88 l-3 -10" stroke="#c4302b" stroke-width="2.2" fill="none"/><text x="58" y="64" text-anchor="end" font-size="17" fill="#c4302b" ${T}>×(　)</text>
+ <path d="M${164+b.length*14+6} 26 C${194+b.length*14} 34,${194+b.length*14} 80,${168+b.length*14} 88" fill="none" stroke="#c4302b" stroke-width="2.2"/><path d="M${168+b.length*14} 88 l11 -1 M${168+b.length*14} 88 l3 -10" stroke="#c4302b" stroke-width="2.2" fill="none"/><text x="${200+b.length*14}" y="64" font-size="17" fill="#c4302b" ${T}>×(　)</text></svg>`}
+const NS=[50,100,200,500,1000,2000];
+function calcQ(){const N=pk(NS),c=pk([2,3,4,5,6,8]),mp=pk(['教室平面圖','房屋設計圖','學校平面圖','公園地圖']);
+ if(Math.random()<.5)return{lines:['答'],html:`<div>${mp}的比例尺是 1 : ${N}。圖上量到 ${c} 公分，實際長度是多少公尺？</div><div class="dws-fig">${scafT('1',String(N),String(c),'□')}<div style="font-size:.85em">□ ＝${B}公分<br>　＝${B}公尺<br><small>（100 公分 ＝ 1 公尺）</small></div></div>`};
+ const M=c*N;return{lines:['答'],html:`<div>${mp}的比例尺是 1 : ${N}。實際長度 ${M/100} 公尺，畫在圖上是多少公分？</div><div class="dws-fig">${scafT('1',String(N),'□',String(M))}<div style="font-size:.85em">${M/100} 公尺 ＝${B}公分<br>□ ＝${B}公分</div></div>`}}
+function barQ(){const M=pk([1,2,5,10,20,50]),ln=Math.random()<.5,w=40,f=`font-family="Barlow Semi Condensed,sans-serif" font-weight="700"`;let g=`<svg class="wfig" viewBox="0 0 200 52" style="width:44mm;flex:none"><g transform="translate(14,12)">`;
+ if(ln){g+=`<line x1="0" y1="24" x2="${2*w}" y2="24" stroke="${BA}" stroke-width="2.5"/>`;for(let i=0;i<=4;i++)g+=`<line x1="${i*w/2}" y1="24" x2="${i*w/2}" y2="${i%2?17:12}" stroke="${BA}" stroke-width="2.5"/>`;for(let i=0;i<=2;i++)g+=`<text x="${i*w}" y="8" text-anchor="middle" font-size="13" ${f}>${i*M}</text>`;g+=`<text x="${2*w+8}" y="28" font-size="12" ${f}>(公尺)</text>`}
+ else{for(let i=0;i<3;i++)g+=`<rect x="${i*w}" y="10" width="${w}" height="8" fill="${i%2?'#fff':'#222'}" stroke="#222" stroke-width="1.3"/>`;for(let i=0;i<=3;i++)g+=`<text x="${i*w}" y="36" text-anchor="middle" font-size="13" ${f}>${i*M}</text>`;g+=`<text x="${3*w+8}" y="19" font-size="12" ${f}>(公尺)</text>`}
+ const c=pk([3,4,5,6]);return{lines:[],html:`<div class="dws-fig" style="flex-direction:column;align-items:flex-start">${g+'</g></svg>'}<div>上面的比例尺，0 到 ${M} 的長度是 1 公分。<br>(1) 用「比」表示：1 :${B}<br>(2) 圖上 ${c} 公分，代表實際${B}公尺。</div></div>`}}
+/* 真實尺寸的路線圖與地圖（列印時選「實際大小」，用尺量） */
+function routeQ(){const N=pk([100000,200000,500000]),P=three(PLW),c1=ri(2,6),c2=ri(2,Math.min(6,12-c1)),W=(c1+c2)*10+40;let g=`<svg class="wfig" viewBox="0 0 ${W} 40" style="width:${W}mm;flex:none">`;
+ const xs=[20,20+c1*10,20+(c1+c2)*10];g+=`<line x1="${xs[0]}" y1="22" x2="${xs[2]}" y2="22" stroke="${BA}" stroke-width="1.2"/>`;
+ xs.forEach((x,i)=>g+=`<text x="${x}" y="15" text-anchor="middle" font-size="9">${P[i][1]}</text><circle cx="${x}" cy="22" r="1.4" fill="${BA}"/><text x="${x}" y="32" text-anchor="middle" font-size="4.5" ${T}>${P[i][0]}</text>`);
+ return{wide:true,lines:[],html:`<div>下面路線圖的比例尺是 <b>1 : ${N}</b>。用尺量量看，再算出實際長度大約是多少公里。<small>（1 公里 ＝ 100000 公分）</small></div>${g}</svg>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm">${[[P[0],P[1]],[P[1],P[2]]].map(([x,y])=>`<div>${x[0]} → ${y[0]}<br>圖上長度：${B}公分<br>實際長度：${B}公里</div>`).join('')}</div>`}}
+function mapQ(){const v=pk([100,200,500]),[A,Bp]=two(PLW),c=ri(3,9),W=170,x1=ri(58,W-14-c*10),x2=x1+c*10;let g=`<svg class="wfig" viewBox="0 0 ${W} 44" style="width:${W}mm;flex:none"><rect width="${W}" height="44" rx="3" fill="#eef6e4"/><rect x="0" y="26" width="${W}" height="7" fill="#dfe3ea"/>`;
+ [[x1,A],[x2,Bp]].forEach(([x,p])=>g+=`<text x="${x}" y="16" text-anchor="middle" font-size="10">${p[1]}</text><text x="${x}" y="22.5" text-anchor="middle" font-size="4.2" ${T}>${p[0]}</text><circle cx="${x}" cy="29.5" r="1.3" fill="#c4302b"/>`);
+ for(let x=6;x<W;x+=19)if(Math.abs(x-x1)>9&&Math.abs(x-x2)>9)g+=`<text x="${x}" y="42" text-anchor="middle" font-size="7">${pk(['🌳','🏠','🌲'])}</text>`;
+ g+=`<rect x="4" y="3" width="44" height="13" rx="2" fill="#fff"/><text x="6" y="12" font-size="4" ${T}>比例尺</text><rect x="20" y="10" width="5" height="2" fill="#222"/><rect x="25" y="10" width="5" height="2" fill="#fff" stroke="#222" stroke-width=".3"/><rect x="20" y="10" width="10" height="2" fill="none" stroke="#222" stroke-width=".4"/><text x="20" y="8" text-anchor="middle" font-size="3.3" ${T}>0</text><text x="30" y="8" text-anchor="middle" font-size="3.3" ${T}>${v}</text><text x="33" y="8" font-size="3" ${T}>(公尺)</text>`;
+ return{wide:true,lines:[],html:`<div>看地圖回答問題。<small>（比例尺上 0 到 ${v} 那一段長 1 公分）</small></div>${g}</svg><div style="display:grid;grid-template-columns:1fr 1fr;gap:4mm"><div>(1) 圖上 1 公分代表實際${B}公尺。<br>(2) 這張地圖縮小為實際的${B}倍。</div><div>(3) 用尺量：${A[0]}到${Bp[0]}圖上${B}公分。<br>(4) ${A[0]}到${Bp[0]}實際${B}公尺。</div></div>`}}
+DMWorksheet({mount:document.getElementById('ws-mount'),key:'scalemap',accent:'#2b4fa6',
+ title:'○○國小　○年○班　放大圖、縮圖與比例尺　學習單',
+ intro:'有放大縮圖、方格紙畫圖、比例尺計算和用尺量的地圖題。按「換一張」換新題目，按「列印」用 A4 紙印出來。<br><b>地圖和路線圖是真實尺寸：列印時請選「實際大小（100%）」，學生用尺量才會準。</b>',
+ memo:'比例尺 ＝ 圖上長度 : 實際長度　　1 公尺 ＝ 100 公分　　1 公里 ＝ 100000 公分',
+ types:{pair:{label:'放大圖和縮圖',gen:pairFig},grid:{label:'方格紙畫圖',gen:gridQ},calc:{label:'比例尺計算',gen:calcQ},bar:{label:'圖示比例尺',gen:barQ},route:{label:'路線圖（用尺量）',gen:routeQ},map:{label:'地圖（用尺量）',gen:mapQ}}});
+})();
 </script>
 </body>
 </html>

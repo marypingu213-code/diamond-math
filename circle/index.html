@@ -360,7 +360,7 @@ textarea.field{width:100%;min-height:70px;font-family:var(--num);font-size:.8rem
       </svg>
       <div>
         <h1>圓的周長與面積</h1>
-        <p>國小高年級　圓周率用 3.14</p>
+        <p>國小高年級　圓周率用 3.14　<a href="../index.html" style="color:inherit;font-weight:700">⬅ 回數學挑戰區</a></p>
       </div>
     </div>
     <div class="top-right">
@@ -370,6 +370,7 @@ textarea.field{width:100%;min-height:70px;font-family:var(--num);font-size:.8rem
       <button role="tab" id="tab-setup" aria-selected="false" data-tab="setup">出題</button>
       <button role="tab" id="tab-comp" aria-selected="false" data-tab="comp">鋪色題</button>
       <button role="tab" id="tab-calc" aria-selected="false" data-tab="calc">圓周率計算器</button>
+      <button role="tab" id="tab-ws" aria-selected="false" data-tab="ws">學習單</button>
     </nav>
     </div>
   </header>
@@ -488,6 +489,7 @@ textarea.field{width:100%;min-height:70px;font-family:var(--num);font-size:.8rem
         </div></div>
       </section>
 
+      <section id="view-ws" hidden><div id="ws-mount"></div></section>
       <section id="view-calc" hidden>
         <div class="panel" id="pc-panel" data-grow="1.5"><div class="fit">
           <div class="pc-wrap">
@@ -1080,8 +1082,9 @@ function showTab(name){
   $('#view-setup').hidden = name !== 'setup';
   $('#view-calc').hidden = name !== 'calc';
   $('#view-comp').hidden = name !== 'comp';
+  $('#view-ws').hidden = name !== 'ws';
   if (name === 'comp') cpShow();
-  document.querySelector('.app').classList.toggle('solo', name === 'calc');
+  document.querySelector('.app').classList.toggle('solo', name === 'calc' || name === 'ws');
   if (name === 'practice') renderPractice();
   if (name === 'calc') pcRender();
   refit();
@@ -1540,6 +1543,39 @@ let fromLink = null;
 try { const m = location.hash.match(/^#set=(.+)$/); if (m) fromLink = decode(m[1]); } catch(e){}
 if (fromLink && fromLink.length){ questions = fromLink; startSet(); toast(`老師出的題目，共 ${fromLink.length} 題`); }
 else generate();
+})();
+</script>
+<script src="../shared/worksheet.js"></script>
+<script>
+/* ---------- 學習單（圓周率用 3.14） ---------- */
+(function(){
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)],f=x=>String(+x.toFixed(4));
+const R='#c96a17',D='#1f6b87',C='#7b4bb3',A='#2f8f5f',T='font-family="Noto Sans TC,sans-serif" font-weight="700"';
+function circ(kind,val,shape){/* kind r|d, shape full|semi|quarter */const s=60,cx=70,cy=70;let h=`<svg viewBox="0 0 140 ${shape==='semi'?92:140}" style="width:34mm;flex:none">`;
+ if(shape==='full')h+=`<circle cx="${cx}" cy="${cy}" r="${s}" fill="#efe6fa" stroke="${C}" stroke-width="3"/>`;
+ if(shape==='semi')h+=`<path d="M${cx-s} 80 A${s} ${s} 0 0 1 ${cx+s} 80 Z" fill="#efe6fa" stroke="${C}" stroke-width="3"/>`;
+ if(shape==='quarter')h+=`<path d="M20 120 L20 ${120-s*1.6} A${s*1.6} ${s*1.6} 0 0 1 ${20+s*1.6} 120 Z" fill="#efe6fa" stroke="${C}" stroke-width="3"/>`;
+ if(shape==='full'){if(kind==='r')h+=`<line x1="${cx}" y1="${cy}" x2="${cx+s}" y2="${cy}" stroke="${R}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="3" fill="#222"/><text x="${cx+s/2}" y="${cy-8}" text-anchor="middle" font-size="16" fill="${R}" ${T}>${val}</text>`;
+  else h+=`<line x1="${cx-s}" y1="${cy}" x2="${cx+s}" y2="${cy}" stroke="${D}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="3" fill="#222"/><text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="16" fill="${D}" ${T}>${val}</text>`}
+ if(shape==='semi')h+=`<line x1="${cx-s}" y1="80" x2="${cx+s}" y2="80" stroke="${D}" stroke-width="3"/><text x="${cx}" y="76" text-anchor="middle" font-size="16" fill="${D}" ${T}>${val}</text>`;
+ if(shape==='quarter')h+=`<line x1="20" y1="120" x2="${20+s*1.6}" y2="120" stroke="${R}" stroke-width="3"/><text x="${20+s*0.8}" y="136" text-anchor="middle" font-size="15" fill="${R}" ${T}>${val}</text><path d="M20 108 h12 v12" fill="none" stroke="#222" stroke-width="1.5"/>`;
+ return h+'</svg>'}
+const fig=(svg,txt)=>`<div class="dws-fig">${svg}<div>${txt}</div></div>`;
+DMWorksheet({mount:document.getElementById('ws-mount'),key:'circle',accent:'#7b4bb3',
+ title:'○○國小　○年○班　圓的周長與面積　學習單',
+ intro:'每一題都有圖，可以在圖上寫數字。按「換一張」換新題目，按「列印」用 A4 紙印出來。',
+ memo:'圓周長 ＝ 直徑 × 3.14　　直徑 ＝ 半徑 × 2<br>圓面積 ＝ 半徑 × 半徑 × 3.14',
+ types:{
+  peri:{label:'圓周長',gen(){const k=pk(['r','d']),v=k==='r'?ri(2,12):ri(2,12)*2,d=k==='r'?v*2:v;
+   return{html:fig(circ(k,v+' 公分','full'),`這個圓的${k==='r'?'半徑':'直徑'}是 ${v} 公分。<br>圓周長是多少公分？`),ans:f(d*3.14)}}},
+  area:{label:'圓面積',gen(){const k=pk(['r','r','d']),r=ri(2,10),v=k==='r'?r:r*2;
+   return{html:fig(circ(k,v+' 公分','full'),`這個圓的${k==='r'?'半徑':'直徑'}是 ${v} 公分。<br>圓面積是多少平方公分？${k==='d'?'<br><small>（先算出半徑）</small>':''}`),ans:f(r*r*3.14)}}},
+  rev:{label:'由周長求直徑',gen(){const d=ri(2,15)*2,k=pk(['d','r']);
+   return{html:fig(circ('d','？','full'),`一個圓的圓周長是 ${f(d*3.14)} 公分。<br>它的${k==='d'?'直徑':'半徑'}是多少公分？<br><small>（圓周長 ÷ 3.14 ＝ 直徑）</small>`),ans:k==='d'?d:d/2}}},
+  part:{label:'半圓和四分之一圓',gen(){if(Math.random()<.5){const d=ri(2,10)*2,ask=pk(['peri','area']);
+    return{html:fig(circ('d',d+' 公分','semi'),`這是一個半圓，直徑 ${d} 公分。<br>${ask==='peri'?'它的周長是多少公分？<br><small>（半個圓周長 ＋ 直徑）</small>':'它的面積是多少平方公分？<br><small>（圓面積 ÷ 2）</small>'}`)}}
+   const r=ri(2,10),ask=pk(['peri','area']);return{html:fig(circ('r',r+' 公分','quarter'),`這是四分之一個圓，半徑 ${r} 公分。<br>${ask==='peri'?'它的周長是多少公分？<br><small>（圓周長 ÷ 4 ＋ 半徑 × 2）</small>':'它的面積是多少平方公分？<br><small>（圓面積 ÷ 4）</small>'}`)}}}
+ }});
 })();
 </script>
 </body>
