@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="認識小數">
+ <text x="50" y="52" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="56" fill="#2f6fd6" stroke="#1b1b1b" stroke-width="4" paint-order="stroke" letter-spacing="-2">0.3</text>
+ <rect x="6" y="60" width="26.4" height="32" fill="#ff8f1f"/>
+ <g stroke="#1b1b1b" stroke-width="2.5"><path d="M14.8 60v32"/><path d="M23.6 60v32"/><path d="M32.4 60v32"/><path d="M41.2 60v32"/><path d="M50.0 60v32"/><path d="M58.8 60v32"/><path d="M67.6 60v32"/><path d="M76.4 60v32"/><path d="M85.2 60v32"/></g>
+ <rect x="6" y="60" width="88" height="32" rx="4" fill="none" stroke="#1b1b1b" stroke-width="4"/>
+</svg>
